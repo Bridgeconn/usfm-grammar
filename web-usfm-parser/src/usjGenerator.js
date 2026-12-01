@@ -521,7 +521,7 @@ class USJGenerator {
       this.setVerseTextContext(prev);
       parentJsonObj.content.push(figJsonObj);
     } else if (node.type === 'ref') {
-      const refJsonObj = { type: 'ref', content: [] };
+      const refJsonObj = { type: 'ref', marker: 'ref', content: [] };
       node.children.slice(1, -1).forEach((child) => {
         this.nodeToUSJ(child, refJsonObj);
       });

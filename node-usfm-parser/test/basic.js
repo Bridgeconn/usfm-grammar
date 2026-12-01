@@ -383,3 +383,15 @@ describe("USX ref elements", () => {
         [[["style", "ref"], ["loc", "MRK 1:1"]]]);
   });
 });
+
+describe("USJ ref objects", () => {
+  it("carry marker ref along with loc", () => {
+    const usfmParser = new USFMParser(
+        "\\id GEN test\n\\c 1\n\\p\n\\v 1 see \\ref Mark 1.1|loc=\"MRK 1:1\"\\ref* here\n");
+    assert.deepStrictEqual(usfmParser.errors, []);
+    const para = usfmParser.toUSJ().content[2];
+    const refs = para.content.filter((item) => typeof item === "object" && item.type === "ref");
+    assert.deepStrictEqual(refs,
+        [{ type: "ref", marker: "ref", loc: "MRK 1:1", content: ["Mark 1.1"] }]);
+  });
+});

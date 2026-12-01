@@ -210,6 +210,17 @@ def strip_default_attrib_value(usj_dict):
                 strip_default_attrib_value(item)
 
 
+def add_ref_marker(usj_dict):
+    """The testsuite samples have no marker on ref objects. We write marker "ref" on them,
+    like style="ref" on USX ref elements. So adding it just for comparison"""
+    if usj_dict.get("type") == "ref":
+        usj_dict.setdefault("marker", "ref")
+    if "content" in usj_dict:
+        for item in usj_dict["content"]:
+            if isinstance(item, dict):
+                add_ref_marker(item)
+
+
 def remove_vid(usj_dict):
     """Drop the vid attributes, for comparisons that are vid agnostic"""
     usj_dict.pop("vid", None)
@@ -233,6 +244,7 @@ def compare_usj_with_testsuite_sample(file_path, ignore_vid=False):
             usj_file_path = file_path.replace("origin.usfm", "origin.json")
             with open(usj_file_path, "r", encoding="utf-8") as usj_file:
                 origin_usj = json.load(usj_file)
+            add_ref_marker(origin_usj)
             if ignore_vid:
                 remove_vid(usj_dict)
                 remove_vid(origin_usj)

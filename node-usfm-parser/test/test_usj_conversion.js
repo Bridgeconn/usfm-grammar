@@ -285,6 +285,7 @@ function compareUsjWithTestsuiteSample(testContext, filepath, ignoreVid = false)
   const generatedUSJ = JSON.parse(JSON.stringify(cached.usj)); // Deep clone to avoid modifying cached object
   const testsuiteUSJ = JSON.parse(fileData);
 
+  addRefMarker(testsuiteUSJ);
   stripDefaultAttribValue(testsuiteUSJ);
   removeNewlinesInText(testsuiteUSJ);
   stripTextValue(testsuiteUSJ);
@@ -296,6 +297,21 @@ function compareUsjWithTestsuiteSample(testContext, filepath, ignoreVid = false)
   }
 
   assert.deepEqual(generatedUSJ, testsuiteUSJ);
+}
+
+function addRefMarker(usjObj) {
+  /* The testsuite samples have no marker on ref objects. We write marker "ref" on them,
+     like style="ref" on USX ref elements. So adding it just for comparison */
+  if (usjObj["type"] === "ref" && !usjObj.hasOwnProperty("marker")) {
+    usjObj["marker"] = "ref";
+  }
+  if (usjObj.hasOwnProperty("content")) {
+    usjObj["content"].forEach((item) => {
+      if (typeof item === "object") {
+        addRefMarker(item);
+      }
+    });
+  }
 }
 
 function removeVid(usjObj) {

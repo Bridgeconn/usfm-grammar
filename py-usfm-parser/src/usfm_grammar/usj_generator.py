@@ -493,7 +493,7 @@ class USJGenerator:  # pylint: disable=too-many-instance-attributes
             self._set_verse_text_context(prev)
             parent_json_obj["content"].append(fig_json_obj)
         elif node.type == "ref":
-            ref_json_obj = {"type": "ref", "content": []}
+            ref_json_obj = {"type": "ref", "marker": "ref", "content": []}
             for child in node.children[1:-1]:
                 self.node_2_usj(child, ref_json_obj)
             parent_json_obj["content"].append(ref_json_obj)
