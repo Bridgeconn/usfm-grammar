@@ -392,3 +392,17 @@ def test_usx_ref_has_style():
     assert not test_parser.errors, test_parser.errors
     refs = test_parser.to_usx().findall(".//ref")
     assert [ref.attrib for ref in refs] == [{"style": "ref", "loc": "MRK 1:1"}]
+
+
+def test_usj_ref_has_marker():
+    """USJ ref objects carry marker "ref" along with loc, like the style
+    attribute on USX ref elements"""
+    test_parser = USFMParser(
+        '\\id GEN test\n\\c 1\n\\p\n\\v 1 see \\ref Mark 1.1|loc="MRK 1:1"\\ref* here\n'
+    )
+    assert not test_parser.errors, test_parser.errors
+    para = test_parser.to_usj()["content"][2]
+    refs = [item for item in para["content"] if isinstance(item, dict) and item["type"] == "ref"]
+    assert refs == [
+        {"type": "ref", "marker": "ref", "loc": "MRK 1:1", "content": ["Mark 1.1"]}
+    ]
