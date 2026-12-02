@@ -82,6 +82,71 @@ pytest -k "not compare_usx_with_testsuite_samples and not testsuite_usx_with_rnc
 
 ```
 
+### Dependency version compatibility in python module
+
+CI runs the tests on only one Python version, with the exact pinned dependency versions. So, when changing dependency versions or the supported Python range, check the compatibility manually as below.
+
+#### Where to look
+
+- **`py-usfm-parser/pyproject.toml`**:
+	- `requires-python` gives the supported Python versions. Test every minor version from its lower bound up to the latest stable Python release.
+	- `dependencies` gives the supported version range of each dependency. These ranges are what our users get when they `pip install` the library.
+- **`py-usfm-parser/requirements.txt` and `py-usfm-parser/dev-requirements.txt`**: The exact pinned versions used for development and CI. A package may have more than one pin, each with a `python_version` marker, when its latest release doesn't support all of our Python versions.
+- **PyPI**: To list the available versions of a package, run `pip index versions <package>`. The "Requires: Python" field on a release's PyPI page shows which Python versions it supports.
+
+#### What to test
+
+For each supported Python version, test both:
+1. **The pinned versions** from the requirements files.
+2. **The lower bound of each dependency range** in `pyproject.toml`. An old release may not install on the newest Python (no wheels available), or may install but fail at runtime. So test the lower bounds on the newest supported Python as well as on the oldest.
+
+#### How to run
+
+Use throwaway virtual environments, one per Python version, kept outside the repo. [uv](https://docs.astral.sh/uv/) can download and manage Python versions that are not installed on the system.
+
+```bash
+cd py-usfm-parser
+
+uv python list        # Python versions that are installed or can be downloaded
+
+# Optional: keep the downloaded Pythons out of the home directory
+export UV_PYTHON_INSTALL_DIR=/tmp/compat/pythons
+export UV_PYTHON_PREFERENCE=only-managed
+
+PY=<python-version>
+E=/tmp/compat/venv-$PY
+uv venv --python $PY $E
+uv pip install --python $E/bin/python -e . -r dev-requirements.txt
+
+# If the grammar changes are not yet released, use the local grammar module
+uv pip install --python $E/bin/python --no-deps --reinstall ../tree-sitter-usfm3
+
+$E/bin/python -m pytest -n auto
+```
+
+To test the lower bound (or any other version) of a dependency, install that version into the same environment and run the tests again:
+
+```bash
+uv pip install --python $E/bin/python "<package>==<version>"
+$E/bin/python -m pytest -n auto
+```
+
+If uv is not available, `python<version> -m venv` and `pip` can be used the same way, for the Python versions installed on the system.
+
+#### Reading the results
+
+Some tests fail even with the pinned versions, and CI excludes them. So, instead of looking only at the pass/fail counts, compare the list of failing tests against a baseline run with the pinned versions:
+
+```bash
+$E/bin/python -m pytest -n auto -q 2>&1 | grep ^FAILED | sed 's/ - .*//' | sort > failed-<label>.txt
+diff failed-baseline.txt failed-<label>.txt   # no output means no new failures
+```
+
+The combination is compatible if it installs and the list of failing tests is the same as the baseline. If a version fails:
+- Fails on all Python versions: raise that dependency's lower bound in `pyproject.toml` above the failing version.
+- Fails only on some Python versions: raise the lower bound to the oldest version that works on all of them.
+- The pinned version doesn't support one of our Python versions: add a separate pin with a `python_version` marker in both requirements files. Leave the range in `pyproject.toml` wide enough that pip can pick a working version on every Python.
+
 ### In node module:
 
 ```bash

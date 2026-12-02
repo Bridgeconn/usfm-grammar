@@ -5,7 +5,7 @@ The python library that facilitates
 * Conversion of USFM files to other formats (USX, dict, list etc)
 * Extraction of specific contents from USFM files like scripture alone(clean verses), notes (footnotes, cross-refs) etc
 
-Built on python 3.10
+Requires python 3.11 or above
 
 ## Installation
 
