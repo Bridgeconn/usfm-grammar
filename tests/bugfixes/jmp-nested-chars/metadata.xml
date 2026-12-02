@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-metadata>
+        <description>A character marker nested inside \jmp, such as \jmp the \+em creation\+em* article|link-href="#creation"\jmp*, gave parse errors, in a paragraph, in a footnote and as \+jmp inside \xt, because the jmp rules took only plain text as the link label. USX allows nested character markers in jmp, as in other character markers, so jmp and \+jmp now take the same inner text as \w and \add.</description>
+        <validated>pass</validated>
+        <tags></tags>
+</test-metadata>

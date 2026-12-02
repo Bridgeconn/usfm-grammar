@@ -1,0 +1,137 @@
+{
+    "type": "USJ",
+    "version": "3.1.2",
+    "content": [
+        {
+            "type": "book",
+            "marker": "id",
+            "code": "GEN",
+            "content": []
+        },
+        {
+            "type": "chapter",
+            "marker": "c",
+            "number": "1",
+            "sid": "GEN 1"
+        },
+        {
+            "type": "para",
+            "marker": "p",
+            "content": [
+                {
+                    "type": "verse",
+                    "marker": "v",
+                    "number": "1",
+                    "sid": "GEN 1:1"
+                },
+                "In the beginning God created the heavens and the earth (see ",
+                {
+                    "type": "char",
+                    "marker": "jmp",
+                    "content": [
+                        " the ",
+                        {
+                            "type": "char",
+                            "marker": "em",
+                            "content": [
+                                "creation"
+                            ]
+                        },
+                        " article"
+                    ],
+                    "link-href": "#creation"
+                },
+                ").\n",
+                {
+                    "type": "verse",
+                    "marker": "v",
+                    "number": "2",
+                    "sid": "GEN 1:2"
+                },
+                "The earth was formless and empty.",
+                {
+                    "type": "note",
+                    "marker": "x",
+                    "content": [
+                        {
+                            "type": "char",
+                            "marker": "xo",
+                            "content": [
+                                "1:2 "
+                            ]
+                        },
+                        {
+                            "type": "char",
+                            "marker": "xt",
+                            "content": [
+                                {
+                                    "type": "char",
+                                    "marker": "jmp",
+                                    "content": [
+                                        " Topical Guide, ",
+                                        {
+                                            "type": "char",
+                                            "marker": "it",
+                                            "content": [
+                                                "Earth"
+                                            ]
+                                        }
+                                    ],
+                                    "link-href": "#tg-earth"
+                                }
+                            ]
+                        }
+                    ],
+                    "caller": "-"
+                },
+                "\n",
+                {
+                    "type": "verse",
+                    "marker": "v",
+                    "number": "3",
+                    "sid": "GEN 1:3"
+                },
+                "God said, Let there be light.",
+                {
+                    "type": "note",
+                    "marker": "f",
+                    "content": [
+                        " ",
+                        {
+                            "type": "char",
+                            "marker": "fr",
+                            "content": [
+                                "1:3 "
+                            ]
+                        },
+                        {
+                            "type": "char",
+                            "marker": "ft",
+                            "content": [
+                                "See ",
+                                {
+                                    "type": "char",
+                                    "marker": "jmp",
+                                    "content": [
+                                        " ",
+                                        {
+                                            "type": "char",
+                                            "marker": "bd",
+                                            "content": [
+                                                "Light"
+                                            ]
+                                        }
+                                    ],
+                                    "link-href": "#light"
+                                },
+                                " in the glossary."
+                            ]
+                        }
+                    ],
+                    "caller": "+"
+                },
+                "\n"
+            ]
+        }
+    ]
+}
