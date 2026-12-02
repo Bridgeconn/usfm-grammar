@@ -418,3 +418,33 @@ describe("USJ ref objects", () => {
         [{ type: "ref", marker: "ref", loc: "MRK 1:1", content: ["Mark 1.1"] }]);
   });
 });
+
+describe("Ref and fig in heading, title, intro and poetry paragraphs", () => {
+  const inlines = [
+    ["ref", "ref", "\\ref Ps. 1:2|loc=\"PSA 1:2\"\\ref*"],
+    ["figure", "figure", "\\fig A picture|src=\"a.jpg\" size=\"col\" ref=\"1:1\"\\fig*"],
+  ];
+  const markers = [["mt1", true], ["ip", true], ["is1", true],
+    ["s1", false], ["cd", false], ["d", false], ["q1", false]];
+  for (const [usjType, usxTag, inline] of inlines) {
+    for (const [marker, beforeChapter] of markers) {
+      it(`keep ${usjType} inside \\${marker}`, async () => {
+        await USFMParser.init("./tree-sitter-usfm.wasm", "./web-tree-sitter.wasm");
+        const line = `\\${marker} See ${inline} here\n`;
+        const usfm = "\\id PSA\n" + (beforeChapter ? line : "") + "\\c 1\n" +
+          (beforeChapter ? "" : line) + "\\p\n\\v 1 a\n";
+        const usfmParser = new USFMParser(usfm);
+        assert.deepStrictEqual(usfmParser.errors, []);
+        const usj = usfmParser.toUSJ();
+        const para = usj.content.find((item) => item.marker === marker);
+        assert.deepStrictEqual(
+            para.content.filter((item) => typeof item === "object").map((item) => item.type),
+            [usjType]);
+        assert.ok(!usj.content.some((item) => item.type === usjType));
+        const found = Array.from(usfmParser.toUSX().getElementsByTagName(usxTag));
+        assert.deepStrictEqual(found.map((el) => el.parentNode.getAttribute("style")), [marker]);
+        assert.deepStrictEqual(new USFMParser(null, usj).toUSJ(), usj);
+      });
+    }
+  }
+});

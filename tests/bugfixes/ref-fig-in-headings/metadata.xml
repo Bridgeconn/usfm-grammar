@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-metadata>
+        <description>A \ref or \fig in a heading, title, introduction or poetry paragraph (\s1, \is1, \ip, \q2 here) parsed inside that paragraph, but the generators wrote it in USJ and USX as a sibling after the paragraph, because the generic paragraph handlers keep only the node types in OTHER_PARA_NESTABLES and ref and fig were not in it. A \ref in \p stayed put because it sits inside verseText there. The generators now keep both inside their paragraph.</description>
+        <validated>pass</validated>
+        <tags></tags>
+</test-metadata>

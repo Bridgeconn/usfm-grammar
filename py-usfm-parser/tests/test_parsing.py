@@ -406,3 +406,36 @@ def test_usj_ref_has_marker():
     assert refs == [
         {"type": "ref", "marker": "ref", "loc": "MRK 1:1", "content": ["Mark 1.1"]}
     ]
+
+
+REF_IN_TEXT = '\\ref Ps. 1:2|loc="PSA 1:2"\\ref*'
+FIG_IN_TEXT = '\\fig A picture|src="a.jpg" size="col" ref="1:1"\\fig*'
+
+
+@pytest.mark.parametrize("marker, before_chapter", [
+    ("mt1", True), ("ip", True), ("is1", True),
+    ("s1", False), ("cd", False), ("d", False), ("q1", False),
+])
+@pytest.mark.parametrize("inline, usj_type, usx_tag", [
+    (REF_IN_TEXT, "ref", "ref"),
+    (FIG_IN_TEXT, "figure", "figure"),
+])
+def test_ref_and_fig_stay_in_their_paragraph(  # pylint: disable=too-many-arguments
+        marker, before_chapter, inline, usj_type, usx_tag):
+    """A \\ref or \\fig in a heading, title, intro or poetry paragraph stays
+    inside that paragraph in USJ and USX, as it does in \\p"""
+    line = f"\\{marker} See {inline} here\n"
+    usfm = ("\\id PSA\n" + (line if before_chapter else "") + "\\c 1\n"
+            + ("" if before_chapter else line) + "\\p\n\\v 1 a\n")
+    test_parser = USFMParser(usfm)
+    assert not test_parser.errors, test_parser.errors
+
+    usj = test_parser.to_usj()
+    para = next(item for item in usj["content"] if item.get("marker") == marker)
+    assert [item["type"] for item in para["content"] if isinstance(item, dict)] == [usj_type]
+    assert not any(item.get("type") == usj_type for item in usj["content"])
+
+    usx = test_parser.to_usx()
+    assert [el.getparent().get("style") for el in usx.iter(usx_tag)] == [marker]
+
+    assert USFMParser(from_usj=usj).to_usj() == usj

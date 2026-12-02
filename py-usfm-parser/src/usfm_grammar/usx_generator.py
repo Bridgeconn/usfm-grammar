@@ -58,6 +58,8 @@ class USXGenerator:  # pylint: disable=too-many-instance-attributes
         "v",
         "b",
         "milestone",
+        "ref",
+        "fig",
         # the node types in _zNameSpace of the grammar
         "zNameSpacePara",
         "zNameSpaceChar",
