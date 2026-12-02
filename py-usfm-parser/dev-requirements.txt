@@ -1,5 +1,4 @@
-tree-sitter==0.27.0; python_version >= "3.11"
-tree-sitter==0.26.1; python_version < "3.11"
+tree-sitter==0.27.0
 rnc2rng==2.9.0
 lxml==6.2.1
 jsonschema==4.26.0
