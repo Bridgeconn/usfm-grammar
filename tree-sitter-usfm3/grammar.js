@@ -65,6 +65,8 @@ module.exports = grammar({
       $.footnote,
       $.crossref,
       $.fig,
+      $.milestone,
+      $._zNameSpace,
       )),
 
 
@@ -101,6 +103,8 @@ module.exports = grammar({
       $.footnote,
       $.fig,
       $.ref,
+      $.milestone,
+      $._zNameSpace,
       )),
 
     iqt: $ => seq("\\iqt ", repeat1(choice($.text, $.footnote)), "\\iqt*"),

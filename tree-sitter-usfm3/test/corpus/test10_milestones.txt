@@ -332,3 +332,78 @@ authority, and they say evil things about the glorious ones.
           (msAttribute
             (milestoneAttributeName)
             (attributeValue)))))))
+
+================================================================================
+Milestones in heading, title and introduction paragraphs
+================================================================================
+\id GEN
+\mt1 The First Book of Moses
+\imt1 Introduction \ts\* to Genesis
+\is1 Background \zpb |x-page="4"\*
+\ip An \qt-s |who="Moses"\*introduction\qt-e\* paragraph.
+\c 1
+\s1 The Creation \ts\*
+\p
+\v 1 In the beginning
+
+--------------------------------------------------------------------------------
+
+(File
+  (book
+    (id
+      (bookcode)
+      (description)))
+  (mtBlock
+    (mt
+      (mtTag
+        (numberedLevelMax4))
+      (text)))
+  (imtBlock
+    (imt
+      (imtTag
+        (numberedLevelMax4))
+      (text)
+      (milestone
+        (milestoneTag))
+      (text)))
+  (isBlock
+    (is
+      (isTag)
+      (text)
+      (zNameSpaceUndefined
+        (zNameSpaceClosed
+          (zSpaceTagGeneric)
+          (text)
+          (customAttribute
+            (customAttributeName)
+            (attributeValue))))
+      (text)))
+  (ip
+    (text)
+    (milestone
+      (milestoneStartTag)
+      (msAttribute
+        (milestoneAttributeName)
+        (attributeValue)))
+    (text)
+    (milestone
+      (milestoneEndTag))
+    (text))
+  (chapter
+    (c
+      (chapterNumber))
+    (title
+      (sBlock
+        (s
+          (sTag
+            (numberedLevelMax5))
+          (text)
+          (milestone
+            (milestoneTag))
+          (text))))
+    (paragraph
+      (p
+        (v
+          (verseNumber))
+        (verseText
+          (text))))))
