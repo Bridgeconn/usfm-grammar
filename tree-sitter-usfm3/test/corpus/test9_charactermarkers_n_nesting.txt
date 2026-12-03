@@ -702,3 +702,54 @@ Paragraph label
               (text))
             (text))
           (text))))))
+
+================================================================================
+Character markers nested in jmp
+================================================================================
+\id GEN
+\c 1
+\p
+\v 1 See \jmp the \+em first\+em* verse|href="#v1"\jmp* and\x - \xo 1:1 \xt \+jmp TG \+it Time\+it*|href="x-lds:tg/time" x-category="tg"\+jmp*\x* here.
+--------------------------------------------------------------------------------
+
+(File
+  (book
+    (id
+      (bookcode)
+      (description)))
+  (chapter
+    (c
+      (chapterNumber))
+    (paragraph
+      (p
+        (v
+          (verseNumber))
+        (verseText
+          (text)
+          (jmp
+            (text)
+            (emNested
+              (text))
+            (text)
+            (linkAttribute
+              (attributeValue)))
+          (text))
+        (crossref
+          (x
+            (caller)
+            (xo
+              (crossrefText
+                (text)))
+            (xt
+              (crossrefText
+                (jmpNested
+                  (text)
+                  (itNested
+                    (text))
+                  (linkAttribute
+                    (attributeValue))
+                  (customAttribute
+                    (customAttributeName)
+                    (attributeValue)))))))
+        (verseText
+          (text))))))

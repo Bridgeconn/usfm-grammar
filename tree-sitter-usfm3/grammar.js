@@ -635,8 +635,8 @@ module.exports = grammar({
 
     fig: $ => seq("\\fig", optional($.text), optional(
       choice($.defaultAttribute, $._figAttributes)), "\\fig*"),
-    jmp: $ => seq("\\jmp", field("label",optional($.text)), optional($._jmpAttribute), "\\jmp*"),
-    jmpNested: $ => seq("\\+jmp", field("label",optional($.text)), optional($._jmpAttribute), "\\+jmp*"),
+    jmp: $ => seq("\\jmp", field("label",optional($._innerText)), optional($._jmpAttribute), "\\jmp*"),
+    jmpNested: $ => seq("\\+jmp", field("label",optional($._innerText)), optional($._jmpAttribute), "\\+jmp*"),
 
     pb: $ => seq("\\pb", $._spaceOrLine),
 

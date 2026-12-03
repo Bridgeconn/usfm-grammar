@@ -1,0 +1,9 @@
+<usx version="3.1.2">
+  <book code="GEN" style="id"/>
+  <chapter number="1" style="c" sid="GEN 1"/>
+  <para style="p"><verse number="1" style="v" sid="GEN 1:1"/>In the beginning God created the heavens and the earth (see <char style="jmp" closed="true" link-href="#creation"> the <char style="em" closed="true">creation</char> article</char>).
+<verse eid="GEN 1:1"/><verse number="2" style="v" sid="GEN 1:2"/>The earth was formless and empty.<note style="x" caller="-"><char style="xo" closed="false">1:2 </char><char style="xt" closed="false"><char style="jmp" closed="true" link-href="#tg-earth"> Topical Guide, <char style="it" closed="true">Earth</char></char></char></note>
+<verse eid="GEN 1:2"/><verse number="3" style="v" sid="GEN 1:3"/>God said, Let there be light.<note style="f" caller="+"> <char style="fr" closed="false">1:3 </char><char style="ft" closed="false">See <char style="jmp" closed="true" link-href="#light"> <char style="bd" closed="true">Light</char></char> in the glossary.</char></note>
+<verse eid="GEN 1:3"/></para>
+  <chapter eid="GEN 1"/>
+</usx>
