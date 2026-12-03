@@ -1,0 +1,126 @@
+{
+    "type": "USJ",
+    "version": "3.1.2",
+    "content": [
+        {
+            "type": "book",
+            "marker": "id",
+            "code": "PSA",
+            "content": []
+        },
+        {
+            "type": "para",
+            "marker": "mt1",
+            "content": [
+                "Psalms\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "is1",
+            "content": [
+                "About the psalms ",
+                {
+                    "type": "figure",
+                    "marker": "fig",
+                    "content": [
+                        " A scroll"
+                    ],
+                    "file": "scroll.jpg",
+                    "size": "col",
+                    "ref": "1:1"
+                },
+                "\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "ip",
+            "content": [
+                "The first psalm is quoted in ",
+                {
+                    "type": "ref",
+                    "marker": "ref",
+                    "content": [
+                        "Acts 13:33"
+                    ],
+                    "loc": "ACT 13:33"
+                },
+                " as well.\n"
+            ]
+        },
+        {
+            "type": "chapter",
+            "marker": "c",
+            "number": "1",
+            "sid": "PSA 1"
+        },
+        {
+            "type": "para",
+            "marker": "s1",
+            "content": [
+                "The two ways (compare ",
+                {
+                    "type": "ref",
+                    "marker": "ref",
+                    "content": [
+                        "Jer. 17:5-8"
+                    ],
+                    "loc": "JER 17:5-8"
+                },
+                ")\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "q1",
+            "content": [
+                {
+                    "type": "verse",
+                    "marker": "v",
+                    "number": "1",
+                    "sid": "PSA 1:1"
+                },
+                "Blessed is the one who does not walk\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "q2",
+            "content": [
+                "in step with the wicked (see ",
+                {
+                    "type": "ref",
+                    "marker": "ref",
+                    "content": [
+                        "Prov. 4:14"
+                    ],
+                    "loc": "PRO 4:14"
+                },
+                "),\n"
+            ],
+            "vid": "PSA 1:1"
+        },
+        {
+            "type": "para",
+            "marker": "q1",
+            "content": [
+                {
+                    "type": "verse",
+                    "marker": "v",
+                    "number": "2",
+                    "sid": "PSA 1:2"
+                },
+                "but whose delight is in the law of the ",
+                {
+                    "type": "char",
+                    "marker": "nd",
+                    "content": [
+                        "Lord"
+                    ]
+                },
+                ".\n"
+            ]
+        }
+    ]
+}

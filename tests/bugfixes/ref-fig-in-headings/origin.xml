@@ -1,0 +1,19 @@
+<usx version="3.1.2">
+  <book code="PSA" style="id"/>
+  <para style="mt1">Psalms
+</para>
+  <para style="is1">About the psalms <figure style="fig" file="scroll.jpg" size="col" ref="1:1"> A scroll</figure>
+</para>
+  <para style="ip">The first psalm is quoted in <ref style="ref" loc="ACT 13:33">Acts 13:33</ref> as well.
+</para>
+  <chapter number="1" style="c" sid="PSA 1"/>
+  <para style="s1">The two ways (compare <ref style="ref" loc="JER 17:5-8">Jer. 17:5-8</ref>)
+</para>
+  <para style="q1"><verse number="1" style="v" sid="PSA 1:1"/>Blessed is the one who does not walk
+</para>
+  <para style="q2" vid="PSA 1:1">in step with the wicked (see <ref style="ref" loc="PRO 4:14">Prov. 4:14</ref>),
+<verse eid="PSA 1:1"/></para>
+  <para style="q1"><verse number="2" style="v" sid="PSA 1:2"/>but whose delight is in the law of the <char style="nd" closed="true">Lord</char>.
+<verse eid="PSA 1:2"/></para>
+  <chapter eid="PSA 1"/>
+</usx>

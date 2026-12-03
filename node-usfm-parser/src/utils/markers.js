@@ -156,6 +156,8 @@ const MARKER_SETS = {
     'v',
     'b',
     'milestone',
+    'ref',
+    'fig',
     // the node types in _zNameSpace of the grammar
     'zNameSpacePara',
     'zNameSpaceChar',
