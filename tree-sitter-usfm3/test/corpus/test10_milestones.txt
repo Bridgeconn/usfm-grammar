@@ -339,10 +339,11 @@ Milestones in heading, title and introduction paragraphs
 \id GEN
 \mt1 The First Book of Moses
 \imt1 Introduction \ts\* to Genesis
-\is1 Background \zpb |x-page="4"\*
+\is1 Background \customMS_zpb |x-page="4"\*
 \ip An \qt-s |who="Moses"\*introduction\qt-e\* paragraph.
 \c 1
 \s1 The Creation \ts\*
+\zfoo A custom paragraph
 \p
 \v 1 In the beginning
 
@@ -370,13 +371,12 @@ Milestones in heading, title and introduction paragraphs
     (is
       (isTag)
       (text)
-      (zNameSpaceUndefined
-        (zNameSpaceClosed
-          (zSpaceTagGeneric)
-          (text)
-          (customAttribute
-            (customAttributeName)
-            (attributeValue))))
+      (zNameSpaceMS
+        (zSpaceTagMilestone)
+        (text)
+        (customAttribute
+          (customAttributeName)
+          (attributeValue)))
       (text)))
   (ip
     (text)
@@ -401,6 +401,10 @@ Milestones in heading, title and introduction paragraphs
           (milestone
             (milestoneTag))
           (text))))
+    (zNameSpaceUndefined
+      (zNameSpaceRegular
+        (zSpaceTagGeneric)
+        (text)))
     (paragraph
       (p
         (v

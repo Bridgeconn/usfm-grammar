@@ -424,3 +424,36 @@ describe("Ref and fig in heading, title, intro and poetry paragraphs", () => {
     }
   }
 });
+
+describe("Declared custom milestones in heading and intro paragraphs", () => {
+  const ext = "\\marker zpb\n\\category milestone\n\\description A custom milestone marker.\n";
+  const usfm = "\\id GEN\n" +
+    "\\is1 Background \\zpb |x-page=\"4\"\\*\n" +
+    "\\ip An \\zpb |x-page=\"5\"\\* introduction\n" +
+    "\\c 1\n" +
+    "\\s1 The \\zpb |x-page=\"6\"\\* Creation\n" +
+    "\\zfoo A custom paragraph\n" +
+    "\\p\n\\v 1 a\n";
+
+  it("stay inside, and a custom paragraph after a heading stays outside", async () => {
+    const usfmParser = new USFMParser(usfm, null, null, null, null, ext);
+    assert.deepStrictEqual(usfmParser.errors, []);
+    const usj = usfmParser.toUSJ();
+    for (const marker of ["is1", "ip", "s1"]) {
+      const para = usj.content.find((item) => item.marker === marker);
+      assert.deepStrictEqual(
+          para.content.filter((item) => typeof item === "object").map((item) => item.marker),
+          ["zpb"]);
+    }
+    assert.deepStrictEqual(
+        usj.content.filter((item) => item.type === "para").map((item) => item.marker),
+        ["is1", "ip", "s1", "zfoo", "p"]);
+    const usx = usfmParser.toUSX();
+    const milestones = Array.from(usx.getElementsByTagName("ms"));
+    assert.deepStrictEqual(
+        milestones.map((el) => el.parentNode.getAttribute("style")), ["is1", "ip", "s1"]);
+    const paras = Array.from(usx.getElementsByTagName("para"));
+    assert.ok(paras.every((el) => el.parentNode.tagName === "usx"));
+    assert.deepStrictEqual(new USFMParser(null, usj, null, null, null, ext).toUSJ(), usj);
+  });
+});
