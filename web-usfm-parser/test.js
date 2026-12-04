@@ -12,7 +12,7 @@ import {findAllMarkers} from "./test/config.js";
   // const filePath = "../tests/basic/multiple-chapters/origin.usfm";
   const content = await readFile(filePath, "utf-8"); // Specify encoding
   console.log("*************************");
-  const usfmParser = new USFMParser(content);
+  const usfmParser = new USFMParser({ usfmString: content });
   // console.log(usfmParser.toSyntaxTree());
   // const usx = usfmParser.toUSX();
   const usj = usfmParser.toUSJ();
@@ -24,7 +24,7 @@ import {findAllMarkers} from "./test/config.js";
   //   console.timeEnd("toUSJ");
   // }
   // const usj = usfmParser.toUSJ();
-  const testParser2 = new USFMParser(null, usj);
+  const testParser2 = new USFMParser({ fromUsj: usj });
   const generatedUSFM = testParser2.usfm;
   console.log(generatedUSFM);
   // const allTypes = new Set(getTypes(usj));
@@ -43,7 +43,7 @@ import {findAllMarkers} from "./test/config.js";
   const asXmlString = new XMLSerializer().serializeToString(usx);
   console.log(asXmlString);
 
-  const testParser3 = new USFMParser(null, null, usx);
+  const testParser3 = new USFMParser({ fromUsx: usx });
   const generatedUSFM2 = testParser3.usfm;
   console.log(generatedUSFM2);
 })();
