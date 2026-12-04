@@ -411,3 +411,48 @@ Milestones in heading, title and introduction paragraphs
           (verseNumber))
         (verseText
           (text))))))
+
+================================================================================
+Milestones after header and published chapter text
+================================================================================
+\id GEN
+\h Genesis \ts\*
+\toc1 The Book of Genesis \ts\*
+\c 1
+\cp A \ts\*
+\p
+\v 1 In the beginning
+
+--------------------------------------------------------------------------------
+
+(File
+  (book
+    (id
+      (bookcode)
+      (description)))
+  (hBlock
+    (h
+      (hTag)
+      (text)))
+  (milestone
+    (milestoneTag))
+  (tocBlock
+    (toc
+      (tocTag
+        (numberedLevelMax3))
+      (text)))
+  (milestone
+    (milestoneTag))
+  (chapter
+    (c
+      (chapterNumber)
+      (cp
+        (text)))
+    (milestone
+      (milestoneTag))
+    (paragraph
+      (p
+        (v
+          (verseNumber))
+        (verseText
+          (text))))))
