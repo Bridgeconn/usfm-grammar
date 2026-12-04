@@ -136,7 +136,7 @@ These outputs are produced with `ignore_errors`, so schema failures here are mos
 
 1. Extract both schemas: `git show 303d1f0^:schemas/usx.rng > usx_before.rng` and `git show 303d1f0:schemas/usx.rng > usx_after.rng`.
 2. For each test directory with an `origin.usfm`, convert to USX in each module, passing in `markers.ext` when the directory has one:
-   - USFM→USX: `USFMParser(usfm, markers_ext=…).to_usx(ignore_errors=True)` in Python; `new USFMParser({ usfmString: usfm, markersExt: ext }).toUSX(true)` in Node and Web (Web needs `await USFMParser.init("./tree-sitter-usfm.wasm", "./tree-sitter.wasm")` first).
+   - USFM→USX: `USFMParser(usfm, markers_ext=…).to_usx(ignore_errors=True)` in Python; `new USFMParser({ usfmString: usfm, markersExt: ext }).toUSX(true)` in Node and Web (Web needs `await USFMParser.init("https://cdn.jsdelivr.net/npm/usfm-grammar-web@3.2.3/tree-sitter-usfm.wasm", "https://cdn.jsdelivr.net/npm/usfm-grammar-web@3.2.3/web-tree-sitter.wasm")` first).
    - USJ→USX: the same, but construct the parser from `origin.json` (`from_usj=` / the `fromUsj` argument).
 3. Validate every generated file and every `origin.xml` against both schemas with Jing (`java -cp jing.jar:xercesImpl.jar com.thaiopensource.relaxng.util.Driver usx_after.rng <files…>`) and/or lxml `etree.RelaxNG`.
 4. Classify each case as valid or invalid with `is_valid_usfm()` from `py-usfm-parser/tests/__init__.py`.

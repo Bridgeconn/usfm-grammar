@@ -235,7 +235,7 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
 
 - *Supplying a markers.ext*
 
-  The `markersExt` option of the `USFMParser` constructor takes the **contents** of the file, not its path. Supply it when parsing USFM; it is not needed, and should not be passed, when converting from USJ or USX.
+  The `markersExt` option of the `USFMParser` constructor takes the **contents** of the file, not its path.
   ```javascript
   const {USFMParser, Filter} = require('usfm-grammar');
   const fs = require('node:fs');
