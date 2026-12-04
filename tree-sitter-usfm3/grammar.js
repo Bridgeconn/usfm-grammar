@@ -65,8 +65,19 @@ module.exports = grammar({
       $.footnote,
       $.crossref,
       $.fig,
+      $.milestone,
+      $.zNameSpaceMS,
       )),
 
+    // For \h, \toc, \toca and \cp, which take no milestones: USX allows none
+    // in BookHeaders, and \cp text becomes the chapter's pubnumber.
+    _headerText: $ => repeat1(choice($.text,
+      $._characterMarker,
+      $.ref,
+      $.footnote,
+      $.crossref,
+      $.fig,
+      )),
 
     usfm: $ => seq("\\usfm ", $.versionNumber),
     ide: $ => seq("\\ide ", $.text),
@@ -75,11 +86,11 @@ module.exports = grammar({
     tocaBlock: $ =>prec.right(0, repeat1($.toca)),//only under some hmarkers
     ref: $ => seq("\\ref ", $.text, optional(choice($.defaultAttribute, $._refAttributes)), "\\ref*"),
 
-    h: $ => prec.right(0,seq($.hTag, $._headingText)),
+    h: $ => prec.right(0,seq($.hTag, $._headerText)),
     hTag: $ => seq("\\h",optional($.numberedLevelMaxAny), " "),
-    toc: $ => prec.right(0,seq($.tocTag, $._headingText)),
+    toc: $ => prec.right(0,seq($.tocTag, $._headerText)),
     tocTag: $ => seq("\\toc",optional($.numberedLevelMax3), " "),
-    toca: $ => prec.right(0,seq($.tocaTag, $._headingText)),
+    toca: $ => prec.right(0,seq($.tocaTag, $._headerText)),
     tocaTag: $ => seq("\\toca",optional($.numberedLevelMax3), " "),
 
     // Remarks and Comments
@@ -101,6 +112,8 @@ module.exports = grammar({
       $.footnote,
       $.fig,
       $.ref,
+      $.milestone,
+      $.zNameSpaceMS,
       )),
 
     iqt: $ => seq("\\iqt ", repeat1(choice($.text, $.footnote)), "\\iqt*"),
@@ -193,7 +206,7 @@ module.exports = grammar({
     ),
     cl: $ => prec.right(0,seq("\\cl ", repeat1(choice($.text, $._characterMarker)))),
     ca: $ => seq("\\ca ", $.chapterNumber, "\\ca*"),
-    cp: $ => prec.right(0,seq("\\cp ", $._headingText)),
+    cp: $ => prec.right(0,seq("\\cp ", $._headerText)),
     cd: $ => prec.right(0,seq("\\cd ", $._headingText)),
 
     // Titles & Headings

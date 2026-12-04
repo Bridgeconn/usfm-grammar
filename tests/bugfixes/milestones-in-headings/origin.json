@@ -1,0 +1,116 @@
+{
+    "type": "USJ",
+    "version": "3.1.2",
+    "content": [
+        {
+            "type": "book",
+            "marker": "id",
+            "code": "GEN",
+            "content": []
+        },
+        {
+            "type": "para",
+            "marker": "mt1",
+            "content": [
+                "The First Book of Moses Called Genesis\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "imt1",
+            "content": [
+                "Introduction ",
+                {
+                    "type": "ms",
+                    "marker": "ts"
+                },
+                " to Genesis\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "is1",
+            "content": [
+                "Background ",
+                {
+                    "type": "ms",
+                    "marker": "ts"
+                },
+                "\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "ip",
+            "content": [
+                "The book ",
+                {
+                    "type": "ms",
+                    "marker": "qt-s",
+                    "who": "Moses"
+                },
+                "begins",
+                {
+                    "type": "ms",
+                    "marker": "qt-e"
+                },
+                " with the creation.\n"
+            ]
+        },
+        {
+            "type": "chapter",
+            "marker": "c",
+            "number": "1",
+            "sid": "GEN 1"
+        },
+        {
+            "type": "para",
+            "marker": "cd",
+            "content": [
+                "The creation ",
+                {
+                    "type": "ms",
+                    "marker": "ts"
+                },
+                " of the world\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "ms1",
+            "content": [
+                "Book One ",
+                {
+                    "type": "ms",
+                    "marker": "ts"
+                },
+                "\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "s1",
+            "content": [
+                "The Creation ",
+                {
+                    "type": "ms",
+                    "marker": "ts"
+                },
+                " of the World\n"
+            ]
+        },
+        {
+            "type": "para",
+            "marker": "p",
+            "content": [
+                {
+                    "type": "verse",
+                    "marker": "v",
+                    "number": "1",
+                    "sid": "GEN 1:1"
+                },
+                "In the beginning God created the heavens and the earth.\n"
+            ]
+        }
+    ]
+}

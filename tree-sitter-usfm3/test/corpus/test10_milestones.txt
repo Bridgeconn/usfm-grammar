@@ -332,3 +332,127 @@ authority, and they say evil things about the glorious ones.
           (msAttribute
             (milestoneAttributeName)
             (attributeValue)))))))
+
+================================================================================
+Milestones in heading, title and introduction paragraphs
+================================================================================
+\id GEN
+\mt1 The First Book of Moses
+\imt1 Introduction \ts\* to Genesis
+\is1 Background \customMS_zpb |x-page="4"\*
+\ip An \qt-s |who="Moses"\*introduction\qt-e\* paragraph.
+\c 1
+\s1 The Creation \ts\*
+\zfoo A custom paragraph
+\p
+\v 1 In the beginning
+
+--------------------------------------------------------------------------------
+
+(File
+  (book
+    (id
+      (bookcode)
+      (description)))
+  (mtBlock
+    (mt
+      (mtTag
+        (numberedLevelMax4))
+      (text)))
+  (imtBlock
+    (imt
+      (imtTag
+        (numberedLevelMax4))
+      (text)
+      (milestone
+        (milestoneTag))
+      (text)))
+  (isBlock
+    (is
+      (isTag)
+      (text)
+      (zNameSpaceMS
+        (zSpaceTagMilestone)
+        (text)
+        (customAttribute
+          (customAttributeName)
+          (attributeValue)))
+      (text)))
+  (ip
+    (text)
+    (milestone
+      (milestoneStartTag)
+      (msAttribute
+        (milestoneAttributeName)
+        (attributeValue)))
+    (text)
+    (milestone
+      (milestoneEndTag))
+    (text))
+  (chapter
+    (c
+      (chapterNumber))
+    (title
+      (sBlock
+        (s
+          (sTag
+            (numberedLevelMax5))
+          (text)
+          (milestone
+            (milestoneTag))
+          (text))))
+    (zNameSpaceUndefined
+      (zNameSpaceRegular
+        (zSpaceTagGeneric)
+        (text)))
+    (paragraph
+      (p
+        (v
+          (verseNumber))
+        (verseText
+          (text))))))
+
+================================================================================
+Milestones after header and published chapter text
+================================================================================
+\id GEN
+\h Genesis \ts\*
+\toc1 The Book of Genesis \ts\*
+\c 1
+\cp A \ts\*
+\p
+\v 1 In the beginning
+
+--------------------------------------------------------------------------------
+
+(File
+  (book
+    (id
+      (bookcode)
+      (description)))
+  (hBlock
+    (h
+      (hTag)
+      (text)))
+  (milestone
+    (milestoneTag))
+  (tocBlock
+    (toc
+      (tocTag
+        (numberedLevelMax3))
+      (text)))
+  (milestone
+    (milestoneTag))
+  (chapter
+    (c
+      (chapterNumber)
+      (cp
+        (text)))
+    (milestone
+      (milestoneTag))
+    (paragraph
+      (p
+        (v
+          (verseNumber))
+        (verseText
+          (text))))))
