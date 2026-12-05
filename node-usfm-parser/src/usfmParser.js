@@ -12,14 +12,35 @@ const USFM3 = require('tree-sitter-usfm3');
 const { Query } = Parser;
 
 class USFMParser {
-  constructor(
-    usfmString = null,
-    fromUsj = null,
-    fromUsx = null,
-    fromBibleNlp = null,
-    bookCode = null,
-    markersExt = null,
-  ) {
+  static CONSTRUCTOR_OPTIONS = [
+    'usfmString', 'fromUsj', 'fromUsx', 'fromBibleNlp', 'bookCode', 'markersExt',
+  ];
+
+  /**
+   * Create a parser from exactly one of the input formats.
+   *
+   * @param {Object} options
+   * @param {string} [options.usfmString] - USFM text.
+   * @param {Object} [options.fromUsj] - USJ object.
+   * @param {Element} [options.fromUsx] - USX root element.
+   * @param {Object} [options.fromBibleNlp] - Bible NLP object, {vref: [...], text: [...]}.
+   * @param {string} [options.bookCode] - Book to take from a Bible NLP input that has many books.
+   * @param {string} [options.markersExt] - Contents of a markers.ext file, for custom markers.
+   *
+   * @example
+   * new USFMParser({ usfmString: usfm });
+   * new USFMParser({ fromUsx: usx });
+   * new USFMParser({ usfmString: usfm, markersExt });
+   * new USFMParser({ fromBibleNlp: bibleNlp, bookCode: 'GEN' });
+   *
+   * The older positional form,
+   * new USFMParser(usfmString, fromUsj, fromUsx, fromBibleNlp, bookCode, markersExt),
+   * is still accepted, but is deprecated.
+   */
+  constructor(...args) {
+    const {
+      usfmString, fromUsj, fromUsx, fromBibleNlp, bookCode, markersExt,
+    } = USFMParser.readConstructorArgs(args);
     this.syntaxTree = null;
     this.errors = [];
     this.warnings = [];
@@ -87,6 +108,38 @@ Only one of USFM, USJ, USX or BibleNLP is supported in one object.`);
 
     this.parseUSFM();
   }
+  static readConstructorArgs(args) {
+    // Legacy positional form: the first argument is the USFM string or null,
+    // or more than one argument is given
+    const [first] = args;
+    if (args.length > 1 || first === null || typeof first === 'string') {
+      const [
+        usfmString = null, fromUsj = null, fromUsx = null,
+        fromBibleNlp = null, bookCode = null, markersExt = null,
+      ] = args;
+      return { usfmString, fromUsj, fromUsx, fromBibleNlp, bookCode, markersExt };
+    }
+    const options = first === undefined ? {} : first;
+    if (typeof options !== 'object' || Array.isArray(options)) {
+      throw new Error(
+        'Invalid argument! Expected an object like { usfmString }, { fromUsj }, ' +
+          '{ fromUsx } or { fromBibleNlp }.',
+      );
+    }
+    const unknown = Object.keys(options).filter(
+      (key) => !USFMParser.CONSTRUCTOR_OPTIONS.includes(key),
+    );
+    if (unknown.length > 0) {
+      throw new Error(
+        `Unknown option(s): ${unknown.join(', ')}. ` +
+          `Supported options are: ${USFMParser.CONSTRUCTOR_OPTIONS.join(', ')}.`,
+      );
+    }
+    return Object.fromEntries(USFMParser.CONSTRUCTOR_OPTIONS.map(
+      (key) => [key, options[key] === undefined ? null : options[key]],
+    ));
+  }
+
   initializeParser() {
     this.parser = new Parser();
     this.parser.setLanguage(USFM3);

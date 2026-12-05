@@ -18,9 +18,31 @@ npm install usfm-grammar
 const {USFMParser, Filter} = require('usfm-grammar');
 
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
-const usfmParser = new USFMParser(USFM);
+const usfmParser = new USFMParser({ usfmString: USFM });
 console.log(usfmParser.errors)
 ```
+
+### Creating a parser
+
+The `USFMParser` constructor takes one object of named options. Give exactly one of the inputs, `usfmString`, `fromUsj`, `fromUsx` or `fromBibleNlp`, along with any of the optional settings.
+
+| Option | Type | Description |
+|---|---|---|
+| `usfmString` | string | USFM text |
+| `fromUsj` | object | USJ object |
+| `fromUsx` | Element | USX root element |
+| `fromBibleNlp` | object | BibleNLP object, `{vref: [...], text: [...]}` |
+| `bookCode` | string | Optional. The book to take, when the `fromBibleNlp` input has more than one book |
+| `markersExt` | string | Optional. Contents of a `markers.ext` file, for [user-extended markers](#user-extended-markers-z) |
+
+```javascript
+new USFMParser({ usfmString: usfm });
+new USFMParser({ fromUsx: usxElem });
+new USFMParser({ usfmString: usfm, markersExt });
+new USFMParser({ fromBibleNlp: bibleNlpObj, bookCode: "GEN" });
+```
+
+An unknown option name throws an error. The older positional form, `new USFMParser(usfmString, fromUsj, fromUsx, fromBibleNlp, bookCode, markersExt)`, still works but is deprecated.
 
 ### USJ 
 Here's how you can use USFM Grammar in your JavaScript projects to work with the JSON format, USJ:
@@ -29,12 +51,12 @@ Here's how you can use USFM Grammar in your JavaScript projects to work with the
 const {USFMParser} = require('usfm-grammar');
 
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
-const usfmParser = new USFMParser(USFM);
+const usfmParser = new USFMParser({ usfmString: USFM });
 
 const USJ = usfmParser.toUSJ() // USFM to USJ
 console.log(JSON.stringify(USJ, null, 2));
 
-const usfmParser2 = new USFMParser(/* usfmString */ null, /* fromUsj */ USJ) // USJ to USFM
+const usfmParser2 = new USFMParser({ fromUsj: USJ }) // USJ to USFM
 const usfmGen = usfmParser2.usfm;
 console.log(usfmGen);
 ```
@@ -49,7 +71,7 @@ const {USFMParser} = require('usfm-grammar');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
-const usfmParser = new USFMParser(USFM);
+const usfmParser = new USFMParser({ usfmString: USFM });
 
 const usxElem = usfmParser.toUSX() // USFM to USX
 const usxSerializer = new XMLSerializer();
@@ -57,14 +79,14 @@ const usx = usxSerializer.serializeToString(usxElem);
 
 console.log(usx);
 
-const usfmParser2 = new USFMParser(/* usfmString */ null, /* fromUsj */ null, /* fromUsx */ usxElem) // USX to USFM
+const usfmParser2 = new USFMParser({ fromUsx: usxElem }) // USX to USFM
 const usfmGen = usfmParser2.usfm;
 console.log(usfmGen);
 
 // USX from a file
 const usxText = fs.readFileSync('file.usx', 'utf8').replace(/^\uFEFF/, ''); // strip BOM, if any
 const usxDoc = new DOMParser().parseFromString(usxText, 'text/xml');
-const usfmParser3 = new USFMParser(null, null, usxDoc.documentElement);
+const usfmParser3 = new USFMParser({ fromUsx: usxDoc.documentElement });
 ```
 
 ### BibleNLP format
@@ -88,12 +110,12 @@ const {ORIGINAL_VREF} = require('usfm-grammar');
 
 const bibleNlpObj = {'vref': ["GEN 1:1", "GEN 1:2"], 'text':["In the begining ...", "The earth was formless ..."]}
 
-const myParser = new USFMParser(null, null, null, bibleNlpObj);
+const myParser = new USFMParser({ fromBibleNlp: bibleNlpObj });
 console.log(myParser.usfm);
 
 // To use the default versification in BibleNLP
 const bibleNlpObj2 = {'vref':ORIGINAL_VREF, 'text':["In the begining ...", "The earth was formless ...", ...]} //Full text of a book or the whole Bible as per BibleNLP format (23213, 31170 or 41899 lines)
-const myParser2 = new USFMParser(null, null, null, bibleNlpObj2, "GEN");
+const myParser2 = new USFMParser({ fromBibleNlp: bibleNlpObj2, bookCode: "GEN" });
 console.log(myParser2.usfm);
 console.log(myParser2.warnings)
 ```
@@ -213,7 +235,7 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
 
 - *Supplying a markers.ext*
 
-  `markersExt`, the sixth argument to the `USFMParser` constructor, takes the **contents** of the file, not its path. Supply it when parsing USFM; it is not needed, and should not be passed, when converting from USJ or USX.
+  The `markersExt` option of the `USFMParser` constructor takes the **contents** of the file, not its path.
   ```javascript
   const {USFMParser, Filter} = require('usfm-grammar');
   const fs = require('node:fs');
@@ -221,7 +243,7 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
   const inputUsfm = fs.readFileSync('sample.usfm', 'utf8');
   const markersExt = fs.readFileSync('markers.ext', 'utf8');
 
-  const myParser = new USFMParser(inputUsfm, null, null, null, null, markersExt);
+  const myParser = new USFMParser({ usfmString: inputUsfm, markersExt });
   const output = myParser.toUSJ();
   ```
 

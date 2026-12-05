@@ -30,7 +30,7 @@ import {run, bench, boxplot, summary} from "mitata";
     const fileName = path.split("/").at(-2);
     const txt = await readFile(path, "utf-8"); // Specify encoding
     const len = txt.length;
-    const parser = new USFMParser(txt);
+    const parser = new USFMParser({ usfmString: txt });
     boxplot(() => {
       summary(() => {
         bench(`USJ-${fileName}-len-${len}`, () =>
