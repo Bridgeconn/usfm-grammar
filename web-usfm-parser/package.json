@@ -53,7 +53,6 @@
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",
-    "ajv": "^8.20.0",
-    "xpath": "^0.0.35"
+    "ajv": "^8.20.0"
   }
 }
