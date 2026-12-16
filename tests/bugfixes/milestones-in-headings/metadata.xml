@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-metadata>
+        <description>A milestone inside a title, heading or introduction paragraph, such as \s1 The Creation \ts\* of the World or \ip The book \qt-s |who="Moses"\*begins\qt-e\*, gave parse errors, because the heading and introduction text rules did not include milestones. USX allows milestones in these paragraphs, as it does in \p, so they now parse in place.</description>
+        <validated>pass</validated>
+        <tags></tags>
+</test-metadata>

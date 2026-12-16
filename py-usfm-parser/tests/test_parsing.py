@@ -439,3 +439,69 @@ def test_ref_and_fig_stay_in_their_paragraph(  # pylint: disable=too-many-argume
     assert [el.getparent().get("style") for el in usx.iter(usx_tag)] == [marker]
 
     assert USFMParser(from_usj=usj).to_usj() == usj
+
+
+DECLARED_MILESTONES_USFM = (
+    "\\id GEN\n"
+    "\\is1 Background \\zpb |x-page=\"4\"\\*\n"
+    "\\ip An \\zpb |x-page=\"5\"\\* introduction\n"
+    "\\c 1\n"
+    "\\s1 The \\zpb |x-page=\"6\"\\* Creation\n"
+    "\\zfoo A custom paragraph\n"
+    "\\p\n\\v 1 a\n"
+)
+
+
+def test_declared_milestones_stay_in_headings_and_intro():
+    """A custom milestone declared in markers.ext stays inside a heading or
+    introduction paragraph, while an undeclared custom marker on the next line
+    is still a paragraph of its own, not part of the heading"""
+    test_parser = USFMParser(DECLARED_MILESTONES_USFM, markers_ext=custom_names_ext)
+    assert not test_parser.errors, test_parser.errors
+
+    usj = test_parser.to_usj()
+    for marker in ["is1", "ip", "s1"]:
+        para = next(item for item in usj["content"] if item.get("marker") == marker)
+        assert [item["marker"] for item in para["content"] if isinstance(item, dict)] == ["zpb"]
+    assert [item["marker"] for item in usj["content"] if item.get("type") == "para"] == [
+        "is1", "ip", "s1", "zfoo", "p"]
+
+    usx = test_parser.to_usx()
+    assert [el.getparent().get("style") for el in usx.iter("ms")] == ["is1", "ip", "s1"]
+    assert all(el.getparent().tag == "usx" for el in usx.iter("para"))
+
+    assert USFMParser(from_usj=usj, markers_ext=custom_names_ext).to_usj() == usj
+
+
+HEADER_MILESTONES_USFM = (
+    "\\id GEN\n"
+    "\\h Genesis \\ts\\*\n"
+    "\\toc1 The Book of Genesis \\ts\\*\n"
+    "\\c 1\n"
+    "\\cp A \\ts\\*\n"
+    "\\p\n\\v 1 a\n"
+)
+
+
+def test_milestones_stay_out_of_header_and_cp():
+    """\\h, \\toc and \\cp take no milestones: one after their text stays a
+    sibling, as before, and is not lost in the chapter's pubnumber"""
+    test_parser = USFMParser(HEADER_MILESTONES_USFM)
+    assert not test_parser.errors, test_parser.errors
+
+    usj = test_parser.to_usj()
+    assert [item["type"] for item in usj["content"]] == [
+        "book", "para", "ms", "para", "ms", "chapter", "ms", "para"]
+    assert usj["content"][5]["pubnumber"] == "A"
+
+    usx = test_parser.to_usx()
+    assert [el.getparent().tag for el in usx.iter("ms")] == ["usx", "usx", "usx"]
+
+    # the regenerated USFM puts each milestone on a line of its own, so the
+    # text before it gains a newline; the structure is what must survive
+    usj_again = USFMParser(from_usj=usj).to_usj()
+    assert [item["type"] for item in usj_again["content"]] == [
+        item["type"] for item in usj["content"]]
+    assert usj_again["content"][5]["pubnumber"] == "A"
+
+    assert USFMParser("\\id GEN\n\\c 1\n\\cp A\\ts\\*B\n\\p\n\\v 1 a\n").errors
