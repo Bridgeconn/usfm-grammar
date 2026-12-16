@@ -12,10 +12,28 @@ npm install usfm-grammar
 
 ## Usage
 
+### Loading the grammar
+
+Call `await USFMParser.init()` once before creating any `USFMParser`, and `await Validator.init()` before creating any `Validator`. In CommonJS, call it inside an `async` function:
+```javascript
+const {USFMParser} = require('usfm-grammar');
+
+async function main() {
+  await USFMParser.init();
+  const usfmParser = new USFMParser({ usfmString: '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..' });
+  console.log(usfmParser.toUSJ());
+}
+main();
+```
+
+The examples below use top-level `await`. In CommonJS, put them inside an `async` function as above.
+
 ### Importing, parsing USFM, checking errors
 
 ```javascript
 const {USFMParser, Filter} = require('usfm-grammar');
+
+await USFMParser.init();
 
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
 const usfmParser = new USFMParser({ usfmString: USFM });
@@ -50,6 +68,8 @@ Here's how you can use USFM Grammar in your JavaScript projects to work with the
 ```javascript
 const {USFMParser} = require('usfm-grammar');
 
+await USFMParser.init();
+
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
 const usfmParser = new USFMParser({ usfmString: USFM });
 
@@ -69,6 +89,8 @@ To work with the XML format, USX:
 const fs = require('fs');
 const {USFMParser} = require('usfm-grammar');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
+
+await USFMParser.init();
 
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
 const usfmParser = new USFMParser({ usfmString: USFM });
@@ -141,6 +163,8 @@ Experimental Validation and Autofix feature for USFM:
 ```javascript
 const {Validator} = require("usfm-grammar");
 
+await Validator.init();
+
 const wrongUSFM="\\id GEN\n\\c 1\n\\v 1 test verse"
 const checker = new Validator();
 const resp = checker.isValidUSFM(wrongUSFM); // true or false
@@ -154,6 +178,9 @@ console.log(checker.message); // Report on autofix attempt
 Validation of USJ format:
 ```javascript
 const {Validator} = require("usfm-grammar");
+
+await Validator.init();
+
 const simpleUSJ = {
   type: 'USJ',
   version: '0.3.0',
@@ -174,13 +201,49 @@ console.log(checker.message);
 
 ### From ESM Project
 
-When using in an ESModule, if `import {USFMParser} from 'usfm-grammar` doesnt work for you, you could try:
+When using in an ESModule, if `import {USFMParser} from 'usfm-grammar'` doesn't work for you, you could try:
 ```javascript
 import pkg from 'usfm-grammar';
 const {USFMParser} = pkg;
 
+await USFMParser.init();
 ...
 ```
+
+### Migrating from 3.2.x
+
+- **Call `init()` first.** Await `USFMParser.init()` before creating a `USFMParser`, and `Validator.init()` before creating a `Validator`. See [Loading the grammar](#loading-the-grammar).
+
+  ```diff
+   const {USFMParser, Validator} = require('usfm-grammar');
+
+  +await USFMParser.init();
+   const usfmParser = new USFMParser({ usfmString: USFM });
+
+  +await Validator.init();
+   const checker = new Validator();
+  ```
+
+- **Pass named options to the `USFMParser` constructor,** instead of positional arguments. See [Creating a parser](#creating-a-parser).
+
+  ```diff
+  -new USFMParser(usfm);
+  +new USFMParser({ usfmString: usfm });
+
+  -new USFMParser(null, usj);
+  +new USFMParser({ fromUsj: usj });
+
+  -new USFMParser(null, null, usxElem);
+  +new USFMParser({ fromUsx: usxElem });
+
+  -new USFMParser(null, null, null, bibleNlpObj, "GEN");
+  +new USFMParser({ fromBibleNlp: bibleNlpObj, bookCode: "GEN" });
+
+  -new USFMParser(usfm, null, null, null, null, markersExt);
+  +new USFMParser({ usfmString: usfm, markersExt });
+  ```
+
+  The positional form still works, but is deprecated.
 
 ### Filtering on USJ
 The filtering on USJ, the JSON output, is a feature incorporated to allow data extraction, markup cleaning etc. The arguments `exclude_markers` and `include_markers` in the methods `USFMParser.toUSJ()` makes this possible. Also the  `USFMParser.toList()`, can accept these inputs and perform similar operations. There is CLI versions also for these arguments to replicate the filtering feature there.
@@ -239,6 +302,8 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
   ```javascript
   const {USFMParser, Filter} = require('usfm-grammar');
   const fs = require('node:fs');
+
+  await USFMParser.init();
 
   const inputUsfm = fs.readFileSync('sample.usfm', 'utf8');
   const markersExt = fs.readFileSync('markers.ext', 'utf8');

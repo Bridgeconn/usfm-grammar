@@ -11,6 +11,22 @@ tree-sitter generate
 tree-sitter test
 ```
 
+### Upgrading tree-sitter-cli
+
+`tree-sitter init` doesn't overwrite files that already exist, so the bindings in a local checkout stay as the older CLI generated them. After changing the tree-sitter-cli version in `tree-sitter-usfm3/package.json`:
+```bash
+cd tree-sitter-usfm3
+npm install
+rm -r bindings/ build/
+export PATH=$PATH:./node_modules/.bin
+tree-sitter init
+tree-sitter generate
+tree-sitter test
+```
+CI starts from a clean checkout, so it always gets fresh bindings.
+
+From tree-sitter-cli 0.26, the node binding (`bindings/node/index.js`) is an ES module with top-level await. It can't be loaded with `require()`, so node-usfm-parser loads it with `import()` in `USFMParser.init()` and `Validator.init()`.
+
 ## How to build the binary for python module?
 
 First compile the grammar

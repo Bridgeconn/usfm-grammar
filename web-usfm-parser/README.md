@@ -247,6 +247,29 @@ console.log(checker.isValidUSJ(simpleUSJ));
 console.log(checker.message);
 ```
 
+### Migrating from 3.2.x
+
+Pass named options to the `USFMParser` constructor, instead of positional arguments. See [Creating a parser](#creating-a-parser).
+
+```diff
+-new USFMParser(usfm);
++new USFMParser({ usfmString: usfm });
+
+-new USFMParser(null, usj);
++new USFMParser({ fromUsj: usj });
+
+-new USFMParser(null, null, usxElem);
++new USFMParser({ fromUsx: usxElem });
+
+-new USFMParser(null, null, null, bibleNlpObj, "GEN");
++new USFMParser({ fromBibleNlp: bibleNlpObj, bookCode: "GEN" });
+
+-new USFMParser(usfm, null, null, null, null, markersExt);
++new USFMParser({ usfmString: usfm, markersExt });
+```
+
+The positional form still works, but is deprecated.
+
 ### Filtering on USJ
 The filtering on USJ, the JSON output, is a feature incorporated to allow data extraction, markup cleaning etc. The arguments `exclude_markers` and `include_markers` in the methods `USFMParser.toUSJ()` makes this possible. Also the  `USFMParser.toList()`, can accept these inputs and perform similar operations. There is CLI versions also for these arguments to replicate the filtering feature there.
 

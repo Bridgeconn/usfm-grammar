@@ -2,8 +2,9 @@
   "name": "tree-sitter-usfm3",
   "version": "3.2.3",
   "description": "Grammar representation and parser for USFM language using tree-sitter",
-  "main": "bindings/node",
-  "types": "bindings/node",
+  "type": "module",
+  "main": "bindings/node/index.js",
+  "types": "bindings/node/index.d.ts",
   "scripts": {
     "test": "tree-sitter test",
     "install": "node-gyp-build",
@@ -22,6 +23,7 @@
   ],
   "files": [
     "grammar.js",
+    "tree-sitter.json",
     "binding.gyp",
     "prebuilds/**",
     "bindings/node/*",
@@ -50,7 +52,7 @@
   },
   "devDependencies": {
     "prebuildify": "^6.0.1",
-    "tree-sitter-cli": "^0.25.10"
+    "tree-sitter-cli": "^0.27.3"
   },
   "tree-sitter": [
     {

@@ -98,7 +98,7 @@ The source files mirror the python module, one-to-one, so a change in one implem
 * **src/index.js**:
 	Entry point of the library. Exports `USFMParser`, `Filter`, `Validator` and `ORIGINAL_VREF`.
 * **src/usfmParser.js**:
-	Contains the USFMParser class that uses the grammar to obtain the AST and calls generator classes to convert to other formats. Also accepts USJ or USX as input and converts them back to USFM.
+	Contains the USFMParser class that uses the grammar to obtain the AST and calls generator classes to convert to other formats. Also accepts USJ or USX as input and converts them back to USFM. The grammar's node binding is an ES module with top-level await, so it is loaded with a dynamic `import()` in `USFMParser.init()` (and `Validator.init()`), which must be awaited before creating any instances, as in the web module.
 * **src/usxGenerator.js**:
 	Contains the USXGenerator class for AST node to USX(xml DOM, via `@xmldom/xmldom`) conversion. Used internally by USFMParser class.
 * **src/usjGenerator.js**:
@@ -139,7 +139,7 @@ The browser version of the javascript parser, published on npm as `usfm-grammar-
 
 * It uses `web-tree-sitter`, which runs the parser as WebAssembly instead of native node bindings. A copy of its JS file is kept in **src/web-tree-sitter/**.
 * **tree-sitter.wasm** and **tree-sitter-usfm.wasm**: The tree-sitter runtime and our grammar compiled to WebAssembly. These are shipped along with the package. `tree-sitter-usfm.wasm` has to be re-generated from `../tree-sitter-usfm3` upon any updations on the grammar, and `tree-sitter.wasm`(along with `src/web-tree-sitter/tree-sitter.js`) is copied from the installed `web-tree-sitter` package.
-* As loading the wasm files is asynchronous, `USFMParser.init()` (and `Validator.init()`) must be awaited, with the paths or URLs of the two wasm files, before creating any instances.
+* As loading the wasm files is asynchronous, `USFMParser.init()` (and `Validator.init()`) must be awaited, with the paths or URLs of the two wasm files, before creating any instances. The node module has the same `init()`, without arguments.
 * Node specific modules like `fs`, `path` and `process` are aliased out in `package.json`, so the bundle can run in browsers.
 * **test.js** and **bench.js**: Scripts for quick manual checks and performance benchmarking(via `mitata`) respectively.
 * **test/**: Same as in the node module, mocha tests on the common test suite, with configurations in `test/config.js`.

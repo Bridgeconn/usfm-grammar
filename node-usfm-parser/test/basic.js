@@ -443,3 +443,61 @@ describe("Ref and fig in heading, title, intro and poetry paragraphs", () => {
     }
   }
 });
+
+describe("Initialising the grammar with init()", () => {
+  const { execFileSync } = require("node:child_process");
+  const path = require("node:path");
+  const srcIndex = path.join(__dirname, "../src/index");
+
+  // Runs a script in a new node process, where init() has not been called yet
+  function runFresh(script) {
+    return execFileSync(process.execPath, ["-e", script], {
+      env: { ...process.env, SRC_INDEX: srcIndex },
+      encoding: "utf8",
+    }).trim();
+  }
+
+  it("Throws a clear error when USFMParser is created before init()", () => {
+    const output = runFresh(`
+      const { USFMParser } = require(process.env.SRC_INDEX);
+      try { new USFMParser({ usfmString: "\\\\id GEN" }); console.log("no error"); }
+      catch (e) { console.log(e.message); }
+    `);
+    assert.match(output, /USFMParser not initialized\. Call USFMParser\.init\(\)/);
+  });
+
+  it("Throws a clear error when Validator is created before init()", () => {
+    const output = runFresh(`
+      const { Validator } = require(process.env.SRC_INDEX);
+      try { new Validator(); console.log("no error"); }
+      catch (e) { console.log(e.message); }
+    `);
+    assert.match(output, /Validator not initialized\. Call Validator\.init\(\)/);
+  });
+
+  it("Each class is initialised by its own init()", () => {
+    const output = runFresh(`
+      const { USFMParser, Validator } = require(process.env.SRC_INDEX);
+      USFMParser.init().then(async () => {
+        console.log(new USFMParser({ usfmString: "\\\\id GEN\\n\\\\c 1\\n\\\\p\\n\\\\v 1 text" }).toUSJ().type);
+        try { new Validator(); console.log("no error"); }
+        catch (e) { console.log(e.message); }
+        await Validator.init();
+        console.log(new Validator().isValidUSFM("\\\\id GEN\\n\\\\c 1\\n\\\\p\\n\\\\v 1 text"));
+      });
+    `);
+    assert.deepStrictEqual(output.split("\n"), [
+      "USJ",
+      "Validator not initialized. Call Validator.init() before creating instances.",
+      "true",
+    ]);
+  });
+
+  it("Calling init() again is harmless", async () => {
+    await USFMParser.init();
+    await Promise.all([USFMParser.init(), USFMParser.init()]);
+    const usj = new USFMParser({ usfmString: simpleUSFM }).toUSJ();
+    assert.strictEqual(usj.type, "USJ");
+    assert.deepStrictEqual(usj.content.map((c) => c.type), ["book", "chapter", "para"]);
+  });
+});
