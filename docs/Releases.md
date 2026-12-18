@@ -1,5 +1,59 @@
 # Release Notes
 
+## 3.3.0-alpha.1
+
+This release changes how the JavaScript parsers are set up and created, and drops support for Python 3.10. It also adds new character markers and fixes several grammar and output bugs.
+
+### Major Changes
+
+* **Node.js: `await USFMParser.init()` before parsing.** The grammar's node binding is now an ES module with top-level await, so it is loaded asynchronously. Call `await USFMParser.init()` once before creating any `USFMParser`, and `await Validator.init()` before creating any `Validator`, as is already done in the Web package. In CommonJS, make these calls inside an `async` function. In #491
+  ```javascript
+  const {USFMParser} = require('usfm-grammar');
+
+  async function main() {
+    await USFMParser.init();
+    const usfmParser = new USFMParser({ usfmString: '\\id GEN\n\\c 1\n\\p\n\\v 1 In the beginning..' });
+    console.log(usfmParser.toUSJ());
+  }
+  main();
+  ```
+* **Node.js and Web: the `USFMParser` constructor takes named arguments**, given as a single object, like the keyword arguments in Python. The older positional form still works but is deprecated. An unknown option name now throws an error. In #487
+  ```javascript
+  new USFMParser({ usfmString: usfm });
+  new USFMParser({ fromUsx: usxElem });
+  new USFMParser({ usfmString: usfm, markersExt });
+  new USFMParser({ fromBibleNlp: bibleNlpObj, bookCode: "GEN" });
+  ```
+* **Python: Python 3.10 is no longer supported.** The Python package now requires Python 3.11 or later. In #479
+
+### Other Changes
+
+* `\fm` is now a character marker. It is output as `<char style="fm">` in USX and `{"type": "char", "marker": "fm"}` in USJ; earlier only its text was kept. It is also part of `Filter.NOTES`, so excluding notes removes the `\fm` along with the footnote it refers to, by @longbored in #475
+* `\pl` is now parsed as a character marker, by @longbored in #477
+* The `ref` objects in USJ now have `"marker": "ref"`, in #480
+* With a `markers.ext`, the `usfm` output, the USFM regenerated from USJ or USX, and error messages now show the custom marker names as written in the input (e.g. `\zpb`), instead of internal names like `\customMS_zpb`. Error columns on lines with custom markers are also corrected, by @longbored in #450
+* Node.js and Web: after `usjToUsfm()` on an existing parser, a later `parseUSFM()` now parses the new document instead of the earlier one, by @longbored in #450
+* Node.js and Web now write `style="ref"` on USX `ref` elements, as Python does, by @longbored in #474
+* `\rem` is now allowed between `\s` and `\sr`, and between `\ms` and `\mr`, by @longbored in #465
+* Footnotes are now accepted in introduction paragraphs, by @longbored in #472
+* `\d` can now contain a verse marker, in #476
+* `\ref` and `\fig` now stay inside heading, introduction and poetry paragraphs, by @longbored in #483
+* Character markers nested inside `\jmp` are now accepted, by @longbored in #484
+* The `tree-sitter-usfm3` npm package is now an ES module (`"type": "module"`), and can't be loaded with `require()`, in #491
+* Python: `lxml` and `jsonschema` are no longer pinned to exact versions; any `lxml` 6.x (from 6.0.1) and `jsonschema` 4.x (from 4.18) can be used, in #479
+* Fixed wrong examples in the READMEs, in #470
+
+### Dependency Upgrades
+
+* tree-sitter-cli upgraded from 0.25.10 to 0.27.3 (#491)
+* Python: tree-sitter 0.26.0 → 0.27.0, lxml 6.1.3 → 6.2.1 (#479)
+* Python dev tools: rnc2rng 2.9.0, pylint 4.1.4, pytest 9.2.0 (#479)
+* Node.js and Web dev tools: glob 14.0.3 → 15.0.0, and cross-spawn 7.1.2 as a security update (#478, #485)
+* CI: pypa/gh-action-pypi-publish 1.14.3 (#463)
+* Removed unused packages: xpath, @babel/core, path-browserify and process (#489)
+
+**Full Changelog**: https://github.com/Bridgeconn/usfm-grammar/compare/v3.2.3...v3.3.0-alpha.1
+
 ## 3.2.2
 
 This release adds the `\efe` marker, brings the vendored USX schema up to USFM/USX 3.1.2, and fixes several output bugs. It also makes whitespace, line breaks and `vid` handling match across the Python, Node.js and Web packages.
