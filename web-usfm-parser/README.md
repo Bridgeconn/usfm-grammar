@@ -401,7 +401,7 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
 
 - *When no markers.ext is given*
 
-  The markers are still parsed, and the type is inferred from the syntax alone. A warning is recorded for each one, listing the node and suggesting that a markers.ext be supplied.
+  The markers are still parsed, and the type is inferred from the syntax alone. A warning is recorded for each of the undeclared markers when conversions are attempted on it, listing the node and suggesting that a markers.ext be supplied.
   ```
   \zheading A line of its own       ->  para   (no closing marker)
   \zbadge inline\zbadge*            ->  char   (closed with its own marker)

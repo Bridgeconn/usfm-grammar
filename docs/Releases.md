@@ -1,6 +1,6 @@
 # Release Notes
 
-## 3.3.0-alpha.1
+## 3.3.0
 
 This release changes how the JavaScript parsers are set up and created, and drops support for Python 3.10. It also adds new character markers and fixes several grammar and output bugs.
 
@@ -52,7 +52,7 @@ This release changes how the JavaScript parsers are set up and created, and drop
 * CI: pypa/gh-action-pypi-publish 1.14.3 (#463)
 * Removed unused packages: xpath, @babel/core, path-browserify and process (#489)
 
-**Full Changelog**: https://github.com/Bridgeconn/usfm-grammar/compare/v3.2.3...v3.3.0-alpha.1
+**Full Changelog**: https://github.com/Bridgeconn/usfm-grammar/compare/v3.2.3...v3.3.0 .
 
 ## 3.2.2
 
