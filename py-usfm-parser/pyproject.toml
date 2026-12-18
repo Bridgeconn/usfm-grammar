@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "usfm-grammar"
-version = "3.3.0-alpha.1"
+version = "3.3.0"
 description = "Python parser for USFM files, based on tree-sitter-usfm3"
 readme = "README.md"
 authors = [{ name = "BCS Team", email = "joel@bridgeconn.com" }]
@@ -23,7 +23,7 @@ classifiers = [
 keywords = ["usfm", "parser", "grammar", "tree-sitter"]
 dependencies = [
     'tree-sitter>=0.25.2',
-    'tree-sitter-usfm3==3.3.0-alpha.1',
+    'tree-sitter-usfm3==3.3.0',
     'lxml>=6.0.1,<7',
     'jsonschema>=4.18,<5'
 ]

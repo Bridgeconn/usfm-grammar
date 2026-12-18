@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-usfm3",
-  "version": "3.3.0-alpha.1",
+  "version": "3.3.0",
   "description": "Grammar representation and parser for USFM language using tree-sitter",
   "type": "module",
   "main": "bindings/node/index.js",
