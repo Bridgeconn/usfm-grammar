@@ -45,9 +45,10 @@ This release changes how the JavaScript parsers are set up and created, and drop
 
 ### Dependency Upgrades
 
-* tree-sitter-cli upgraded from 0.25 to 0.27 (#491)
-* Python: tree-sitter 0.26.1, lxml 6.2.0, rnc2rng 2.9.0, pylint 4.1.4, pytest 9.2.0 (#479)
-* Node.js and Web: cross-spawn 7.1.2 (#485) and glob 14.0.7 / 13.0.7 (#478), security updates
+* tree-sitter-cli upgraded from 0.25.10 to 0.27.3 (#491)
+* Python: tree-sitter 0.26.0 → 0.27.0, lxml 6.1.3 → 6.2.1 (#479)
+* Python dev tools: rnc2rng 2.9.0, pylint 4.1.4, pytest 9.2.0 (#479)
+* Node.js and Web dev tools: glob 14.0.3 → 15.0.0, and cross-spawn 7.1.2 as a security update (#478, #485)
 * CI: pypa/gh-action-pypi-publish 1.14.3 (#463)
 * Removed unused packages: xpath, @babel/core, path-browserify and process (#489)
 
