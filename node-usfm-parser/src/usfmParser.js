@@ -8,16 +8,33 @@ const { USXGenerator } = require('./usxGenerator');
 const { Filter } = require('./filters.js');
 const ExtensionReader = require('./markersExtReader.js');
 const { ORIGINAL_VREF } = require('./utils/vrefs');
-const USFM3 = require('tree-sitter-usfm3');
 const { Query } = Parser;
+
+// Kept in a variable, not written inline in import(): parcel turns
+// import('literal') into require() in the CommonJS build, which fails, as the
+// grammar's node binding is an ES module with top-level await.
+const GRAMMAR_PACKAGE = 'tree-sitter-usfm3';
 
 class USFMParser {
   static CONSTRUCTOR_OPTIONS = [
     'usfmString', 'fromUsj', 'fromUsx', 'fromBibleNlp', 'bookCode', 'markersExt',
   ];
 
+  static language = null;
+  /**
+   * Load the USFM grammar. Must be awaited before creating any USFMParser.
+   *
+   * @example
+   * await USFMParser.init();
+   * const parser = new USFMParser({ usfmString: usfm });
+   */
+  static async init() {
+    USFMParser.language = (await import(GRAMMAR_PACKAGE)).default;
+  }
+
   /**
    * Create a parser from exactly one of the input formats.
+   * `await USFMParser.init()` must have been called before this.
    *
    * @param {Object} options
    * @param {string} [options.usfmString] - USFM text.
@@ -141,8 +158,13 @@ Only one of USFM, USJ, USX or BibleNLP is supported in one object.`);
   }
 
   initializeParser() {
+    if (!USFMParser.language) {
+      throw new Error(
+        'USFMParser not initialized. Call USFMParser.init() before creating instances.',
+      );
+    }
     this.parser = new Parser();
-    this.parser.setLanguage(USFM3);
+    this.parser.setLanguage(USFMParser.language);
     this.parserOptions = Parser.Options = {
       bufferSize: 1024 * 1024,
     };
@@ -256,7 +278,7 @@ Refer docs: https://docs.usfm.bible/usfm/3.1.2/syntax.html#_usx_usfm_xml`,
   }
 
   checkForErrors(tree) {
-    const errorQuery = new Query(USFM3, '(ERROR) @errors');
+    const errorQuery = new Query(USFMParser.language, '(ERROR) @errors');
     const errorNodes = errorQuery.captures(tree.rootNode).map((cap) => cap.node);
     this.checkforMissing(tree.rootNode, errorNodes);
     // report errors in the order they occur in the USFM
@@ -379,7 +401,7 @@ Use ignoreErrors = true, as third parameter of toUSJ(), to generate output despi
 
     let outputUSJ;
     try {
-      const usjGenerator = new USJGenerator(USFM3, this.usfmForParser);
+      const usjGenerator = new USJGenerator(USFMParser.language, this.usfmForParser);
 
       usjGenerator.getUSJ(this.syntaxTree);
       outputUSJ = usjGenerator.jsonRootObj;
@@ -515,7 +537,7 @@ Use ignoreErrors=true to generate output despite errors`,
 
     try {
       // Initialize the USX generator (assuming the constructor is already implemented in JS)
-      const usxGenerator = new USXGenerator(USFM3, this.usfmForParser);
+      const usxGenerator = new USXGenerator(USFMParser.language, this.usfmForParser);
 
       // Process the syntax tree and convert to USX format
       usxGenerator.getUSX(this.syntaxTree);

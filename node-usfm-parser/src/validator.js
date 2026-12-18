@@ -1,5 +1,4 @@
 const Parser = require('tree-sitter');
-const USFM3 = require('tree-sitter-usfm3');
 
 const fs = require('node:fs');
 const Ajv = require('ajv');
@@ -27,14 +26,27 @@ const validMarkersPattern = new RegExp(
   '(\\d|\\s|\\n|\\r|$)',
 );
 
+// Kept in a variable, not written inline in import(): parcel turns
+// import('literal') into require() in the CommonJS build, which fails, as the
+// grammar's node binding is an ES module with top-level await.
+const GRAMMAR_PACKAGE = 'tree-sitter-usfm3';
 
 class Validator {
+  static language = null;
+  /**
+   * Load the USFM grammar. Must be awaited before creating any Validator.
+   *
+   * @example
+   * await Validator.init();
+   * const checker = new Validator();
+   */
+  static async init() {
+    Validator.language = (await import(GRAMMAR_PACKAGE)).default;
+  }
+
   constructor(usjSchemaPath = null) {
-    this.USFMParser = new Parser();
-    this.USFMParser.setLanguage(USFM3);
-    this.parserOptions = Parser.Options = {
-      bufferSize: 1024 * 1024,
-    };
+    this.USFMParser = null;
+    this.initializeParser();
 
     this.USFMErrors = [];
 
@@ -56,6 +68,19 @@ class Validator {
     this.message = '';
     this.modifiedUSFM = '';
     this.usfm = '';
+  }
+
+  initializeParser() {
+    if (!Validator.language) {
+      throw new Error(
+        'Validator not initialized. Call Validator.init() before creating instances.',
+      );
+    }
+    this.USFMParser = new Parser();
+    this.USFMParser.setLanguage(Validator.language);
+    this.parserOptions = Parser.Options = {
+      bufferSize: 1024 * 1024,
+    };
   }
 
   isValidUSJ(usj) {
@@ -81,7 +106,7 @@ class Validator {
     else {
       tree = this.USFMParser.parse(usfm);
     }
-    const errorQuery = new Query(USFM3, '(ERROR) @errors');
+    const errorQuery = new Query(Validator.language, '(ERROR) @errors');
     const errors = errorQuery.captures(tree.rootNode);
 
     for (const error of errors) {
