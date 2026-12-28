@@ -473,35 +473,51 @@ def test_declared_milestones_stay_in_headings_and_intro():
     assert USFMParser(from_usj=usj, markers_ext=custom_names_ext).to_usj() == usj
 
 
-HEADER_MILESTONES_USFM = (
-    "\\id GEN\n"
-    "\\h Genesis \\ts\\*\n"
-    "\\toc1 The Book of Genesis \\ts\\*\n"
-    "\\c 1\n"
-    "\\cp A \\ts\\*\n"
-    "\\p\n\\v 1 a\n"
-)
+HEADER_MILESTONES = [
+    ("\\ts\\*", {"type": "ms", "marker": "ts"}),
+    ("\\zpb |x-page=\"4\"\\*", {"type": "ms", "marker": "zpb", "x-page": "4"}),
+]
 
 
-def test_milestones_stay_out_of_header_and_cp():
-    """\\h, \\toc and \\cp take no milestones: one after their text stays a
-    sibling, as before, and is not lost in the chapter's pubnumber"""
-    test_parser = USFMParser(HEADER_MILESTONES_USFM)
+@pytest.mark.parametrize("milestone, expected", HEADER_MILESTONES)
+def test_milestones_stay_out_of_header_and_cp(milestone, expected):
+    """\\h, \\toc, \\toca and \\cp take no milestones: one after their text stays
+    a sibling, as before, and is not lost in the chapter's pubnumber"""
+    usfm = (
+        "\\id GEN\n"
+        f"\\h Genesis {milestone}\n"
+        f"\\toc1 The Book of Genesis {milestone}\n"
+        f"\\toca1 Genesis Alternate {milestone}\n"
+        "\\c 1\n"
+        f"\\cp A {milestone}\n"
+        "\\p\n\\v 1 a\n"
+    )
+    test_parser = USFMParser(usfm, markers_ext=custom_names_ext)
     assert not test_parser.errors, test_parser.errors
 
     usj = test_parser.to_usj()
     assert [item["type"] for item in usj["content"]] == [
-        "book", "para", "ms", "para", "ms", "chapter", "ms", "para"]
-    assert usj["content"][5]["pubnumber"] == "A"
+        "book", "para", "ms", "para", "ms", "para", "ms", "chapter", "ms", "para"]
+    assert [usj["content"][index] for index in (2, 4, 6, 8)] == [expected] * 4
+    assert usj["content"][7]["pubnumber"] == "A"
 
     usx = test_parser.to_usx()
-    assert [el.getparent().tag for el in usx.iter("ms")] == ["usx", "usx", "usx"]
+    assert [el.getparent().tag for el in usx.iter("ms")] == ["usx"] * 4
 
     # the regenerated USFM puts each milestone on a line of its own, so the
-    # text before it gains a newline; the structure is what must survive
-    usj_again = USFMParser(from_usj=usj).to_usj()
-    assert [item["type"] for item in usj_again["content"]] == [
-        item["type"] for item in usj["content"]]
-    assert usj_again["content"][5]["pubnumber"] == "A"
+    # text before it gains a newline; everything else must be the same
+    usj_again = USFMParser(from_usj=usj, markers_ext=custom_names_ext).to_usj()
+    for index in (1, 3, 5):
+        para = usj_again["content"][index]
+        para["content"] = [text.removesuffix("\n") for text in para["content"]]
+    assert usj_again == usj
 
-    assert USFMParser("\\id GEN\n\\c 1\n\\cp A\\ts\\*B\n\\p\n\\v 1 a\n").errors
+
+@pytest.mark.parametrize("marker", ["h", "toc1", "toca1", "cp"])
+@pytest.mark.parametrize("milestone, _expected", HEADER_MILESTONES)
+def test_milestones_inside_header_and_cp_text_are_errors(marker, milestone, _expected):
+    """A milestone in the middle of \\h, \\toc, \\toca or \\cp text is an error"""
+    line = f"\\{marker} A {milestone} B\n"
+    usfm = ("\\id GEN\n" + (f"\\c 1\n{line}" if marker == "cp" else f"{line}\\c 1\n")
+            + "\\p\n\\v 1 a\n")
+    assert USFMParser(usfm, markers_ext=custom_names_ext).errors

@@ -514,31 +514,56 @@ describe("Declared custom milestones in heading and intro paragraphs", () => {
 });
 
 describe("Milestones after header and published chapter text", () => {
-  const usfm = "\\id GEN\n" +
-    "\\h Genesis \\ts\\*\n" +
-    "\\toc1 The Book of Genesis \\ts\\*\n" +
-    "\\c 1\n" +
-    "\\cp A \\ts\\*\n" +
-    "\\p\n\\v 1 a\n";
+  const markersExt = "\\marker zpb\n\\category milestone\n\\description A custom milestone marker.\n";
+  const milestones = {
+    standard: { usfm: "\\ts\\*", usj: { type: "ms", marker: "ts" } },
+    "declared custom": {
+      usfm: "\\zpb |x-page=\"4\"\\*",
+      usj: { type: "ms", marker: "zpb", "x-page": "4" },
+    },
+  };
 
-  it("stay outside \\h, \\toc and \\cp, and are not lost", async () => {
-    const usfmParser = new USFMParser(usfm);
-    assert.deepStrictEqual(usfmParser.errors, []);
-    const usj = usfmParser.toUSJ();
-    assert.deepStrictEqual(
-        usj.content.map((item) => item.type),
-        ["book", "para", "ms", "para", "ms", "chapter", "ms", "para"]);
-    assert.strictEqual(usj.content[5].pubnumber, "A");
-    const usx = usfmParser.toUSX();
-    const milestones = Array.from(usx.getElementsByTagName("ms"));
-    assert.deepStrictEqual(milestones.map((el) => el.parentNode.tagName), ["usx", "usx", "usx"]);
-    // the regenerated USFM puts each milestone on a line of its own, so the
-    // text before it gains a newline; the structure is what must survive
-    const usjAgain = new USFMParser(null, usj).toUSJ();
-    assert.deepStrictEqual(
-        usjAgain.content.map((item) => item.type), usj.content.map((item) => item.type));
-    assert.strictEqual(usjAgain.content[5].pubnumber, "A");
-    const midText = new USFMParser("\\id GEN\n\\c 1\n\\cp A\\ts\\*B\n\\p\n\\v 1 a\n");
-    assert.ok(midText.errors.length > 0);
-  });
+  for (const [name, ms] of Object.entries(milestones)) {
+    it(`${name}: stay outside \\h, \\toc, \\toca and \\cp, and are not lost`, async () => {
+      const usfm = "\\id GEN\n" +
+        `\\h Genesis ${ms.usfm}\n` +
+        `\\toc1 The Book of Genesis ${ms.usfm}\n` +
+        `\\toca1 Genesis Alternate ${ms.usfm}\n` +
+        "\\c 1\n" +
+        `\\cp A ${ms.usfm}\n` +
+        "\\p\n\\v 1 a\n";
+      const usfmParser = new USFMParser({ usfmString: usfm, markersExt });
+      assert.deepStrictEqual(usfmParser.errors, []);
+      const usj = usfmParser.toUSJ();
+      assert.deepStrictEqual(
+          usj.content.map((item) => item.type),
+          ["book", "para", "ms", "para", "ms", "para", "ms", "chapter", "ms", "para"]);
+      for (const index of [2, 4, 6, 8]) {
+        assert.deepStrictEqual(usj.content[index], ms.usj);
+      }
+      assert.strictEqual(usj.content[7].pubnumber, "A");
+      const usx = usfmParser.toUSX();
+      assert.deepStrictEqual(
+          Array.from(usx.getElementsByTagName("ms")).map((el) => el.parentNode.tagName),
+          ["usx", "usx", "usx", "usx"]);
+
+      // the regenerated USFM puts each milestone on a line of its own, so the
+      // text before it gains a newline; everything else must be the same
+      const usjAgain = new USFMParser({ fromUsj: usj, markersExt }).toUSJ();
+      for (const index of [1, 3, 5]) {
+        const para = usjAgain.content[index];
+        para.content = para.content.map((text) => text.replace(/\n$/, ""));
+      }
+      assert.deepStrictEqual(usjAgain, usj);
+    });
+
+    for (const marker of ["h", "toc1", "toca1", "cp"]) {
+      it(`${name}: is an error in the middle of \\${marker}`, async () => {
+        const line = `\\${marker} A ${ms.usfm} B\n`;
+        const usfm = "\\id GEN\n" + (marker === "cp" ? `\\c 1\n${line}` : `${line}\\c 1\n`) +
+          "\\p\n\\v 1 a\n";
+        assert.ok(new USFMParser({ usfmString: usfm, markersExt }).errors.length > 0);
+      });
+    }
+  }
 });
