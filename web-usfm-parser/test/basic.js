@@ -478,3 +478,92 @@ describe("Ref and fig in heading, title, intro and poetry paragraphs", () => {
     }
   }
 });
+
+describe("Declared custom milestones in heading and intro paragraphs", () => {
+  const ext = "\\marker zpb\n\\category milestone\n\\description A custom milestone marker.\n";
+  const usfm = "\\id GEN\n" +
+    "\\is1 Background \\zpb |x-page=\"4\"\\*\n" +
+    "\\ip An \\zpb |x-page=\"5\"\\* introduction\n" +
+    "\\c 1\n" +
+    "\\s1 The \\zpb |x-page=\"6\"\\* Creation\n" +
+    "\\zfoo A custom paragraph\n" +
+    "\\p\n\\v 1 a\n";
+
+  it("stay inside, and a custom paragraph after a heading stays outside", async () => {
+    await USFMParser.init("./tree-sitter-usfm.wasm", "./web-tree-sitter.wasm");
+    const usfmParser = new USFMParser(usfm, null, null, null, null, ext);
+    assert.deepStrictEqual(usfmParser.errors, []);
+    const usj = usfmParser.toUSJ();
+    for (const marker of ["is1", "ip", "s1"]) {
+      const para = usj.content.find((item) => item.marker === marker);
+      assert.deepStrictEqual(
+          para.content.filter((item) => typeof item === "object").map((item) => item.marker),
+          ["zpb"]);
+    }
+    assert.deepStrictEqual(
+        usj.content.filter((item) => item.type === "para").map((item) => item.marker),
+        ["is1", "ip", "s1", "zfoo", "p"]);
+    const usx = usfmParser.toUSX();
+    const milestones = Array.from(usx.getElementsByTagName("ms"));
+    assert.deepStrictEqual(
+        milestones.map((el) => el.parentNode.getAttribute("style")), ["is1", "ip", "s1"]);
+    const paras = Array.from(usx.getElementsByTagName("para"));
+    assert.ok(paras.every((el) => el.parentNode.tagName === "usx"));
+    assert.deepStrictEqual(new USFMParser(null, usj, null, null, null, ext).toUSJ(), usj);
+  });
+});
+
+describe("Milestones after header and published chapter text", () => {
+  const markersExt = "\\marker zpb\n\\category milestone\n\\description A custom milestone marker.\n";
+  const milestones = {
+    standard: { usfm: "\\ts\\*", usj: { type: "ms", marker: "ts" } },
+    "declared custom": {
+      usfm: "\\zpb |x-page=\"4\"\\*",
+      usj: { type: "ms", marker: "zpb", "x-page": "4" },
+    },
+  };
+
+  for (const [name, ms] of Object.entries(milestones)) {
+    it(`${name}: stay outside \\h, \\toc, \\toca and \\cp, and are not lost`, async () => {
+      const usfm = "\\id GEN\n" +
+        `\\h Genesis ${ms.usfm}\n` +
+        `\\toc1 The Book of Genesis ${ms.usfm}\n` +
+        `\\toca1 Genesis Alternate ${ms.usfm}\n` +
+        "\\c 1\n" +
+        `\\cp A ${ms.usfm}\n` +
+        "\\p\n\\v 1 a\n";
+      const usfmParser = new USFMParser({ usfmString: usfm, markersExt });
+      assert.deepStrictEqual(usfmParser.errors, []);
+      const usj = usfmParser.toUSJ();
+      assert.deepStrictEqual(
+          usj.content.map((item) => item.type),
+          ["book", "para", "ms", "para", "ms", "para", "ms", "chapter", "ms", "para"]);
+      for (const index of [2, 4, 6, 8]) {
+        assert.deepStrictEqual(usj.content[index], ms.usj);
+      }
+      assert.strictEqual(usj.content[7].pubnumber, "A");
+      const usx = usfmParser.toUSX();
+      assert.deepStrictEqual(
+          Array.from(usx.getElementsByTagName("ms")).map((el) => el.parentNode.tagName),
+          ["usx", "usx", "usx", "usx"]);
+
+      // the regenerated USFM puts each milestone on a line of its own, so the
+      // text before it gains a newline; everything else must be the same
+      const usjAgain = new USFMParser({ fromUsj: usj, markersExt }).toUSJ();
+      for (const index of [1, 3, 5]) {
+        const para = usjAgain.content[index];
+        para.content = para.content.map((text) => text.replace(/\n$/, ""));
+      }
+      assert.deepStrictEqual(usjAgain, usj);
+    });
+
+    for (const marker of ["h", "toc1", "toca1", "cp"]) {
+      it(`${name}: is an error in the middle of \\${marker}`, async () => {
+        const line = `\\${marker} A ${ms.usfm} B\n`;
+        const usfm = "\\id GEN\n" + (marker === "cp" ? `\\c 1\n${line}` : `${line}\\c 1\n`) +
+          "\\p\n\\v 1 a\n";
+        assert.ok(new USFMParser({ usfmString: usfm, markersExt }).errors.length > 0);
+      });
+    }
+  }
+});

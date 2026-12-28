@@ -439,3 +439,85 @@ def test_ref_and_fig_stay_in_their_paragraph(  # pylint: disable=too-many-argume
     assert [el.getparent().get("style") for el in usx.iter(usx_tag)] == [marker]
 
     assert USFMParser(from_usj=usj).to_usj() == usj
+
+
+DECLARED_MILESTONES_USFM = (
+    "\\id GEN\n"
+    "\\is1 Background \\zpb |x-page=\"4\"\\*\n"
+    "\\ip An \\zpb |x-page=\"5\"\\* introduction\n"
+    "\\c 1\n"
+    "\\s1 The \\zpb |x-page=\"6\"\\* Creation\n"
+    "\\zfoo A custom paragraph\n"
+    "\\p\n\\v 1 a\n"
+)
+
+
+def test_declared_milestones_stay_in_headings_and_intro():
+    """A custom milestone declared in markers.ext stays inside a heading or
+    introduction paragraph, while an undeclared custom marker on the next line
+    is still a paragraph of its own, not part of the heading"""
+    test_parser = USFMParser(DECLARED_MILESTONES_USFM, markers_ext=custom_names_ext)
+    assert not test_parser.errors, test_parser.errors
+
+    usj = test_parser.to_usj()
+    for marker in ["is1", "ip", "s1"]:
+        para = next(item for item in usj["content"] if item.get("marker") == marker)
+        assert [item["marker"] for item in para["content"] if isinstance(item, dict)] == ["zpb"]
+    assert [item["marker"] for item in usj["content"] if item.get("type") == "para"] == [
+        "is1", "ip", "s1", "zfoo", "p"]
+
+    usx = test_parser.to_usx()
+    assert [el.getparent().get("style") for el in usx.iter("ms")] == ["is1", "ip", "s1"]
+    assert all(el.getparent().tag == "usx" for el in usx.iter("para"))
+
+    assert USFMParser(from_usj=usj, markers_ext=custom_names_ext).to_usj() == usj
+
+
+HEADER_MILESTONES = [
+    ("\\ts\\*", {"type": "ms", "marker": "ts"}),
+    ("\\zpb |x-page=\"4\"\\*", {"type": "ms", "marker": "zpb", "x-page": "4"}),
+]
+
+
+@pytest.mark.parametrize("milestone, expected", HEADER_MILESTONES)
+def test_milestones_stay_out_of_header_and_cp(milestone, expected):
+    """\\h, \\toc, \\toca and \\cp take no milestones: one after their text stays
+    a sibling, as before, and is not lost in the chapter's pubnumber"""
+    usfm = (
+        "\\id GEN\n"
+        f"\\h Genesis {milestone}\n"
+        f"\\toc1 The Book of Genesis {milestone}\n"
+        f"\\toca1 Genesis Alternate {milestone}\n"
+        "\\c 1\n"
+        f"\\cp A {milestone}\n"
+        "\\p\n\\v 1 a\n"
+    )
+    test_parser = USFMParser(usfm, markers_ext=custom_names_ext)
+    assert not test_parser.errors, test_parser.errors
+
+    usj = test_parser.to_usj()
+    assert [item["type"] for item in usj["content"]] == [
+        "book", "para", "ms", "para", "ms", "para", "ms", "chapter", "ms", "para"]
+    assert [usj["content"][index] for index in (2, 4, 6, 8)] == [expected] * 4
+    assert usj["content"][7]["pubnumber"] == "A"
+
+    usx = test_parser.to_usx()
+    assert [el.getparent().tag for el in usx.iter("ms")] == ["usx"] * 4
+
+    # the regenerated USFM puts each milestone on a line of its own, so the
+    # text before it gains a newline; everything else must be the same
+    usj_again = USFMParser(from_usj=usj, markers_ext=custom_names_ext).to_usj()
+    for index in (1, 3, 5):
+        para = usj_again["content"][index]
+        para["content"] = [text.removesuffix("\n") for text in para["content"]]
+    assert usj_again == usj
+
+
+@pytest.mark.parametrize("marker", ["h", "toc1", "toca1", "cp"])
+@pytest.mark.parametrize("milestone, _expected", HEADER_MILESTONES)
+def test_milestones_inside_header_and_cp_text_are_errors(marker, milestone, _expected):
+    """A milestone in the middle of \\h, \\toc, \\toca or \\cp text is an error"""
+    line = f"\\{marker} A {milestone} B\n"
+    usfm = ("\\id GEN\n" + (f"\\c 1\n{line}" if marker == "cp" else f"{line}\\c 1\n")
+            + "\\p\n\\v 1 a\n")
+    assert USFMParser(usfm, markers_ext=custom_names_ext).errors
