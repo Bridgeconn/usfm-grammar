@@ -148,10 +148,8 @@ const readMarkersExt = function (inputPath){
 }
 
 const createParser = function (options = {}){
-    `Build a USFMParser from an options json, so more inputs can be added later`
-    const {usfmString = null, fromUsj = null, fromUsx = null,
-           fromBibleNlp = null, bookCode = null, markersExt = null} = options;
-    return new USFMParser(usfmString, fromUsj, fromUsx, fromBibleNlp, bookCode, markersExt);
+    `Build a USFMParser from an options object, like {usfmString, markersExt}`
+    return new USFMParser(options);
 }
 
 const initialiseParser = function (inputUsfmPath){

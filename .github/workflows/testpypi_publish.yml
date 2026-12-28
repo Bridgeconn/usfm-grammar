@@ -50,6 +50,7 @@ jobs:
 
           
   build-n-publish-py-usfm-parser:
+    needs: build-n-publish-tree-sitter-usfm3
     runs-on: ubuntu-latest
     permissions:
       id-token: write

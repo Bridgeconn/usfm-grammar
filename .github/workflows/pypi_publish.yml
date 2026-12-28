@@ -47,6 +47,7 @@ jobs:
           packages-dir: tree-sitter-usfm3/dist/
 
   publish-py-usfm-parser:
+    needs: publish-tree-sitter-usfm3
     runs-on: ubuntu-latest
     permissions:
       id-token: write

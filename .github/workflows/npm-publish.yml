@@ -66,7 +66,7 @@ jobs:
           CXXFLAGS: '-std=c++20'
   
   Publish-node-usfm-grammar:
-    needs: Test-grammar
+    needs: [Test-grammar, Publish-grammar]
     runs-on: ubuntu-latest
     permissions:
       id-token: write

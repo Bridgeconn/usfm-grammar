@@ -12,15 +12,55 @@ npm install usfm-grammar
 
 ## Usage
 
+### Loading the grammar
+
+Call `await USFMParser.init()` once before creating any `USFMParser`, and `await Validator.init()` before creating any `Validator`. In CommonJS, call it inside an `async` function:
+```javascript
+const {USFMParser} = require('usfm-grammar');
+
+async function main() {
+  await USFMParser.init();
+  const usfmParser = new USFMParser({ usfmString: '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..' });
+  console.log(usfmParser.toUSJ());
+}
+main();
+```
+
+The examples below use top-level `await`. In CommonJS, put them inside an `async` function as above.
+
 ### Importing, parsing USFM, checking errors
 
 ```javascript
 const {USFMParser, Filter} = require('usfm-grammar');
 
+await USFMParser.init();
+
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
-const usfmParser = new USFMParser(USFM);
+const usfmParser = new USFMParser({ usfmString: USFM });
 console.log(usfmParser.errors)
 ```
+
+### Creating a parser
+
+The `USFMParser` constructor takes one object of named options. Give exactly one of the inputs, `usfmString`, `fromUsj`, `fromUsx` or `fromBibleNlp`, along with any of the optional settings.
+
+| Option | Type | Description |
+|---|---|---|
+| `usfmString` | string | USFM text |
+| `fromUsj` | object | USJ object |
+| `fromUsx` | Element | USX root element |
+| `fromBibleNlp` | object | BibleNLP object, `{vref: [...], text: [...]}` |
+| `bookCode` | string | Optional. The book to take, when the `fromBibleNlp` input has more than one book |
+| `markersExt` | string | Optional. Contents of a `markers.ext` file, for [user-extended markers](#user-extended-markers-z) |
+
+```javascript
+new USFMParser({ usfmString: usfm });
+new USFMParser({ fromUsx: usxElem });
+new USFMParser({ usfmString: usfm, markersExt });
+new USFMParser({ fromBibleNlp: bibleNlpObj, bookCode: "GEN" });
+```
+
+An unknown option name throws an error. The older positional form, `new USFMParser(usfmString, fromUsj, fromUsx, fromBibleNlp, bookCode, markersExt)`, still works but is deprecated.
 
 ### USJ 
 Here's how you can use USFM Grammar in your JavaScript projects to work with the JSON format, USJ:
@@ -28,13 +68,15 @@ Here's how you can use USFM Grammar in your JavaScript projects to work with the
 ```javascript
 const {USFMParser} = require('usfm-grammar');
 
+await USFMParser.init();
+
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
-const usfmParser = new USFMParser(USFM);
+const usfmParser = new USFMParser({ usfmString: USFM });
 
 const USJ = usfmParser.toUSJ() // USFM to USJ
 console.log(JSON.stringify(USJ, null, 2));
 
-const usfmParser2 = new USFMParser(/* usfmString */ null, /* fromUsj */ USJ) // USJ to USFM
+const usfmParser2 = new USFMParser({ fromUsj: USJ }) // USJ to USFM
 const usfmGen = usfmParser2.usfm;
 console.log(usfmGen);
 ```
@@ -48,8 +90,10 @@ const fs = require('fs');
 const {USFMParser} = require('usfm-grammar');
 const { DOMParser, XMLSerializer } = require('@xmldom/xmldom');
 
+await USFMParser.init();
+
 const USFM = '\\id GEN\n\\c 1\n\\p\n\\v 1 In the begining..\\v 2 some more text'
-const usfmParser = new USFMParser(USFM);
+const usfmParser = new USFMParser({ usfmString: USFM });
 
 const usxElem = usfmParser.toUSX() // USFM to USX
 const usxSerializer = new XMLSerializer();
@@ -57,14 +101,14 @@ const usx = usxSerializer.serializeToString(usxElem);
 
 console.log(usx);
 
-const usfmParser2 = new USFMParser(/* usfmString */ null, /* fromUsj */ null, /* fromUsx */ usxElem) // USX to USFM
+const usfmParser2 = new USFMParser({ fromUsx: usxElem }) // USX to USFM
 const usfmGen = usfmParser2.usfm;
 console.log(usfmGen);
 
 // USX from a file
 const usxText = fs.readFileSync('file.usx', 'utf8').replace(/^\uFEFF/, ''); // strip BOM, if any
 const usxDoc = new DOMParser().parseFromString(usxText, 'text/xml');
-const usfmParser3 = new USFMParser(null, null, usxDoc.documentElement);
+const usfmParser3 = new USFMParser({ fromUsx: usxDoc.documentElement });
 ```
 
 ### BibleNLP format
@@ -88,12 +132,12 @@ const {ORIGINAL_VREF} = require('usfm-grammar');
 
 const bibleNlpObj = {'vref': ["GEN 1:1", "GEN 1:2"], 'text':["In the begining ...", "The earth was formless ..."]}
 
-const myParser = new USFMParser(null, null, null, bibleNlpObj);
+const myParser = new USFMParser({ fromBibleNlp: bibleNlpObj });
 console.log(myParser.usfm);
 
 // To use the default versification in BibleNLP
 const bibleNlpObj2 = {'vref':ORIGINAL_VREF, 'text':["In the begining ...", "The earth was formless ...", ...]} //Full text of a book or the whole Bible as per BibleNLP format (23213, 31170 or 41899 lines)
-const myParser2 = new USFMParser(null, null, null, bibleNlpObj2, "GEN");
+const myParser2 = new USFMParser({ fromBibleNlp: bibleNlpObj2, bookCode: "GEN" });
 console.log(myParser2.usfm);
 console.log(myParser2.warnings)
 ```
@@ -119,6 +163,8 @@ Experimental Validation and Autofix feature for USFM:
 ```javascript
 const {Validator} = require("usfm-grammar");
 
+await Validator.init();
+
 const wrongUSFM="\\id GEN\n\\c 1\n\\v 1 test verse"
 const checker = new Validator();
 const resp = checker.isValidUSFM(wrongUSFM); // true or false
@@ -132,6 +178,9 @@ console.log(checker.message); // Report on autofix attempt
 Validation of USJ format:
 ```javascript
 const {Validator} = require("usfm-grammar");
+
+await Validator.init();
+
 const simpleUSJ = {
   type: 'USJ',
   version: '0.3.0',
@@ -152,13 +201,49 @@ console.log(checker.message);
 
 ### From ESM Project
 
-When using in an ESModule, if `import {USFMParser} from 'usfm-grammar` doesnt work for you, you could try:
+When using in an ESModule, if `import {USFMParser} from 'usfm-grammar'` doesn't work for you, you could try:
 ```javascript
 import pkg from 'usfm-grammar';
 const {USFMParser} = pkg;
 
+await USFMParser.init();
 ...
 ```
+
+### Migrating from 3.2.x
+
+- **Call `init()` first.** Await `USFMParser.init()` before creating a `USFMParser`, and `Validator.init()` before creating a `Validator`. See [Loading the grammar](#loading-the-grammar).
+
+  ```diff
+   const {USFMParser, Validator} = require('usfm-grammar');
+
+  +await USFMParser.init();
+   const usfmParser = new USFMParser({ usfmString: USFM });
+
+  +await Validator.init();
+   const checker = new Validator();
+  ```
+
+- **Pass named options to the `USFMParser` constructor,** instead of positional arguments. See [Creating a parser](#creating-a-parser).
+
+  ```diff
+  -new USFMParser(usfm);
+  +new USFMParser({ usfmString: usfm });
+
+  -new USFMParser(null, usj);
+  +new USFMParser({ fromUsj: usj });
+
+  -new USFMParser(null, null, usxElem);
+  +new USFMParser({ fromUsx: usxElem });
+
+  -new USFMParser(null, null, null, bibleNlpObj, "GEN");
+  +new USFMParser({ fromBibleNlp: bibleNlpObj, bookCode: "GEN" });
+
+  -new USFMParser(usfm, null, null, null, null, markersExt);
+  +new USFMParser({ usfmString: usfm, markersExt });
+  ```
+
+  The positional form still works, but is deprecated.
 
 ### Filtering on USJ
 The filtering on USJ, the JSON output, is a feature incorporated to allow data extraction, markup cleaning etc. The arguments `exclude_markers` and `include_markers` in the methods `USFMParser.toUSJ()` makes this possible. Also the  `USFMParser.toList()`, can accept these inputs and perform similar operations. There is CLI versions also for these arguments to replicate the filtering feature there.
@@ -213,15 +298,17 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
 
 - *Supplying a markers.ext*
 
-  `markersExt`, the sixth argument to the `USFMParser` constructor, takes the **contents** of the file, not its path. Supply it when parsing USFM; it is not needed, and should not be passed, when converting from USJ or USX.
+  The `markersExt` option of the `USFMParser` constructor takes the **contents** of the file, not its path.
   ```javascript
   const {USFMParser, Filter} = require('usfm-grammar');
   const fs = require('node:fs');
 
+  await USFMParser.init();
+
   const inputUsfm = fs.readFileSync('sample.usfm', 'utf8');
   const markersExt = fs.readFileSync('markers.ext', 'utf8');
 
-  const myParser = new USFMParser(inputUsfm, null, null, null, null, markersExt);
+  const myParser = new USFMParser({ usfmString: inputUsfm, markersExt });
   const output = myParser.toUSJ();
   ```
 
@@ -291,7 +378,7 @@ The USFM spec reserves markers beginning with `\z` for [user-defined extensions]
 
 - *When no markers.ext is given*
 
-  The markers are still parsed, and the type is inferred from the syntax alone. A warning is recorded for each one, listing the node and suggesting that a markers.ext be supplied.
+  The markers are still parsed, and the type is inferred from the syntax alone. A warning is recorded for each of the undeclared markers when conversions are attempted on it, listing the node and suggesting that a markers.ext be supplied.
   ```
   \zheading A line of its own       ->  para   (no closing marker)
   \zbadge inline\zbadge*            ->  char   (closed with its own marker)

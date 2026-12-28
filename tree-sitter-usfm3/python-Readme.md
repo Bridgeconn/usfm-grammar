@@ -5,7 +5,7 @@
 ## Installation
 
 ```
-pip install tree=sitter
+pip install tree-sitter
 pip install tree-sitter-usfm3
 ```
 

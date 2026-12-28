@@ -1,4 +1,4 @@
-module.exports = grammar({
+export default grammar({
   name: 'usfm3',
 
   rules: {

@@ -233,7 +233,7 @@ describe("Try invalid USJ", () => {
   it("without type", async () => {
     const usj = {"some key": "qwerty", content: []};
     try {
-      const testParser = new USFMParser(null, usj);
+      const testParser = new USFMParser({fromUsj: usj});
     } catch (err) {
       assert.strictEqual(
         "Invalid input for USJ. Expected USJ json object.",
@@ -245,7 +245,7 @@ describe("Try invalid USJ", () => {
   it("interger", () => {
     const usj = {type: "para", content: [1, 2, 3]};
     try {
-      const testParser = new USFMParser(null, usj);
+      const testParser = new USFMParser({fromUsj: usj});
     } catch (err) {
       assert.strictEqual(
         "Invalid input for USJ. Expected USJ json object.",
@@ -257,7 +257,7 @@ describe("Try invalid USJ", () => {
   it("content with array", () => {
     const usj = {"some key": "qwerty", content: [["test", "test", "test"]]};
     try {
-      const testParser = new USFMParser(null, usj);
+      const testParser = new USFMParser({fromUsj: usj});
     } catch (err) {
       assert.strictEqual(
         "Invalid input for USJ. Expected USJ json object.",
