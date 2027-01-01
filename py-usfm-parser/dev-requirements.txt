@@ -2,9 +2,9 @@ tree-sitter==0.27.0
 rnc2rng==2.9.0
 lxml==6.2.1
 jsonschema==4.26.0
-pylint==4.1.4
+pylint==4.2.1
 pytest==9.2.0
 pytest-timeout==2.4.0
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 bump2version==1.0.1
-deepdiff==9.1.0
+deepdiff==9.3.0
